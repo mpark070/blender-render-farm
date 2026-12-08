@@ -1,15 +1,1 @@
-{
-  "script": "studio/blender/wolf_guard.py",
-  "name": "wolfguard",
-  "preview_frames": [
-    40,
-    262,
-    460,
-    690
-  ],
-  "full": false,
-  "end": 720,
-  "machines": 30,
-  "samples": 20,
-  "res": 1080
-}
+{"script":"studio/blender/plague.py","name":"plague","preview_frames":[120,300,520,690,830,1000,1140,1270,1450,1620,1790,1950],"full":false,"end":1986,"machines":40,"samples":16,"res":1080,"fps":30}
