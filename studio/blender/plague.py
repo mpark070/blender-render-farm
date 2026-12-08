@@ -19,8 +19,7 @@ SAMPLES, RES = int(opt.get("samples", 16)), int(opt.get("res", 1080))
 FPS = 30
 
 # ---- Timeline: seconds per shot = its narration line + 0.6 s (the studio's lead and tail). ----
-DUR = [("hook", 6.4), ("search", 6.2), ("door", 7.6), ("watch", 5.0), ("wrap", 4.0), ("dusk", 5.8),
-       ("cart", 4.6), ("window", 4.6), ("pit", 6.0), ("air", 6.2), ("open", 5.0), ("end", 4.8)]
+DUR = [("hook", 9.05), ("search", 6.85), ("door", 8.56), ("watch", 5.79), ("wrap", 3.92), ("dusk", 6.53), ("cart", 4.99), ("window", 4.64), ("pit", 6.17), ("air", 6.95), ("open", 5.38), ("end", 4.91)]
 T0, LEN = {}, {}
 _f = 1
 for _k, _s in DUR:
@@ -533,7 +532,7 @@ for wz in (6.5, 8.8):
 for wx in (38.5, 40.5, 42.5):
     span(GLOW, wx - 0.3, wx + 0.3, 2.96, 3.0, 2.2, 3.8, bevel=0)
 span(STONE, 26, 26.4, -6, 12, 0, 1.2)  # churchyard wall along the street end
-staff = empty("staff", (PX0 + 0.12, PY0 + 0.35, -DEPTH))  # a measuring staff with a sign: six feet
+staff = empty("staff", (PX0 + 0.45, PY0 + 0.35, -DEPTH))  # a measuring staff with a sign: six feet
 add("cylinder", WOOD, (0, 0, DEPTH / 2), (0.03, 0.03, DEPTH / 2), parent=staff, vertices=10)
 for i in range(7):
     span(PAPER, -0.05, 0.05, -0.035, -0.025, i * 0.3048 - 0.008, i * 0.3048 + 0.008, parent=staff, bevel=0)
@@ -544,6 +543,9 @@ text("6 FEET", INK, (0, -0.065, DEPTH * 0.55 + 0.13), 0.13, parent=staff)
 # ---------------------------------------------------------------------------------------------------------------
 # People: clay figures with swinging arms and legs. Local +Y is the front of the figure.
 # ---------------------------------------------------------------------------------------------------------------
+HIP = 0.86
+
+
 def person(name, coat, loc, yaw=0.0, skirt=None, hat=None, legs=(0.22, 0.17, 0.12), hair=HAIR):
     r = empty(name, (*loc, 0) if len(loc) == 2 else loc, rot=(0, 0, yaw))
     body = empty(name + "_body", parent=r)
@@ -568,7 +570,7 @@ def person(name, coat, loc, yaw=0.0, skirt=None, hat=None, legs=(0.22, 0.17, 0.1
     for sx in (-1, 1):
         add("uv_sphere", EYE, (sx * 0.045, 0.115, 1.655), (0.018, 0.012, 0.022), parent=body, segments=12, ring_count=8)
     if hat == "coif":
-        add("uv_sphere", WHITE, (0, -0.06, 1.67), (0.15, 0.15, 0.15), parent=body, segments=24, ring_count=12)
+        add("uv_sphere", WHITE, (0, -0.05, 1.68), (0.148, 0.12, 0.145), parent=body, segments=24, ring_count=12)  # leaves the face open
     elif hat == "brim":
         add("cylinder", mat("felt", (0.12, 0.1, 0.09)), (0, 0, 1.76), (0.22, 0.22, 0.012), parent=body, vertices=28)
         add("cylinder", mat("felt", (0.12, 0.1, 0.09)), (0, 0, 1.84), (0.12, 0.12, 0.08), parent=body, vertices=24)
@@ -583,7 +585,13 @@ def person(name, coat, loc, yaw=0.0, skirt=None, hat=None, legs=(0.22, 0.17, 0.1
         add("cylinder", cm, (0, 0, -0.27), (0.06, 0.06, 0.27), parent=p, vertices=16)
         add("uv_sphere", SKIN, (0, 0, -0.57), (0.055, 0.055, 0.055), parent=p, segments=16, ring_count=8)
         arm.append(p)
-    return {"root": r, "body": body, "arm": arm, "leg": leg, "yaw": yaw}
+    # Everything above the hips hangs from a torso pivot at hip height, so leaning bends at the waist, not the feet.
+    torso = empty(name + "_torso", (0, 0, HIP), parent=body)
+    for c in list(body.children):
+        if c != torso and c not in leg and not (skirt and c.name.startswith("Cone") and c.location.z < 0.6):
+            c.parent = torso
+            c.location.z -= HIP
+    return {"root": r, "body": body, "torso": torso, "arm": arm, "leg": leg, "yaw": yaw}
 
 
 def yaw_to(a, b):
@@ -603,7 +611,7 @@ def pose(p, frame, arms=(0, 0), legs=(0, 0), lean=0.0, z=0.0, interp="BEZIER"):
         key(a, "rotation_euler", frame, Euler((math.radians(v), 0, 0)), interp)
     for l, v in zip(p["leg"], legs):
         key(l, "rotation_euler", frame, Euler((math.radians(v), 0, 0)), interp)
-    key(p["body"], "rotation_euler", frame, Euler((math.radians(lean), 0, 0)), interp)
+    key(p["torso"], "rotation_euler", frame, Euler((-math.radians(lean), 0, 0)), interp)  # positive lean = forward
     key(p["body"], "location", frame, Vector((0, 0, z)), interp)
 
 
@@ -831,7 +839,7 @@ key(covered, "scale", F("wrap", 2.2), Vector((1, 1, 0.001)), "CONSTANT")
 key(father, "scale", F("wrap", 0.9), Vector((0.5, 0.95, 0.02)), "BEZIER")  # the sheet, spread flat
 key(father, "scale", F("wrap", 2.4), FULL, "CONSTANT")  # ...folded round him and tied
 key(father, "location", F("wrap", 2.4), Vector((BED.x, BED.y, 0.8)), "CONSTANT")
-shot("wrap", ((-0.4, 6.0, 2.1), (1.4, 8.6, 0.75), 30), ((-0.1, 6.4, 1.9), (1.5, 8.65, 0.75), 34), 2.8)
+shot("wrap", ((2.65, 6.1, 1.85), (1.2, 8.5, 0.75), 26), ((2.5, 6.5, 1.7), (1.3, 8.6, 0.75), 30), 2.8)
 
 # 6 dusk: the street from above as the sun goes down and windows light up
 tod(T0["dusk"], "afternoon", "BEZIER")
@@ -869,6 +877,7 @@ drive(T0["window"], LAST("window"), CART_STOP, CART_GONE)
 key(father, "location", LAST("window"), Vector((*CART_GONE, 0)) + CART_SLOT, "CONSTANT")
 walk(bellman, T0["window"], LAST("window"), (3.0, 0.3), (16.0, 0.2), arms=(20, 60))
 key(door, "rotation_euler", T0["window"], Euler((0, 0, 0)), "CONSTANT")
+place(watchman, T0["window"], (2.6, 3.1), math.radians(200))
 place(you, T0["window"], (0.55, 4.75), math.pi)
 pose(you, T0["window"], arms=(8, 30), lean=4, interp="CONSTANT")
 shot("window", ((1.25, 5.9, 1.55), (1.0, 0.0, 1.25), 28), ((1.2, 5.5, 1.55), (1.6, 0.0, 1.2), 30), 2.2)
@@ -897,7 +906,7 @@ for f, z in ((T0["pit"], z0), (F("pit", 0.6), z0), (F("pit", 4.6), z1)):
         key(r, "location", f, Vector((34.5 + sx, -4.5, (top + z) / 2)), "BEZIER")
         key(r, "scale", f, Vector((r["s0"][0], r["s0"][1], max((top - z) / 2, 0.01))), "BEZIER")
 key(father, "location", F("pit", 4.6) + 1, Vector((34.5, -4.5, z1)), "CONSTANT")
-shot("pit", ((34.4, -12.6, 0.3), (34.4, -4.5, -0.7), 30), ((34.4, -11.3, 0.1), (34.4, -4.5, -0.8), 32), 5.6)
+shot("pit", ((34.5, -15.5, 0.6), (34.5, -4.5, -0.5), 30), ((34.5, -14.0, 0.3), (34.5, -4.5, -0.7), 32), 6.5)
 
 # 10 air: morning inside; bedding and clothes hung by the fire, herbs smoking in a bowl
 tod(T0["air"], "day")
@@ -914,12 +923,12 @@ for i, pf in enumerate(puffs):
         key(pf, "scale", f0, Vector((0.05,) * 3), "LINEAR")
         key(pf, "location", f0 + 1, Vector((bowl.x, bowl.y, 0.65)), "LINEAR")
         key(pf, "location", f0 + 59, Vector((bowl.x + random.uniform(-0.2, 0.2), bowl.y + 0.3, 1.9)), "CONSTANT")
-        key(pf, "scale", f0 + 59, Vector((0.3,) * 3), "CONSTANT")
+        key(pf, "scale", f0 + 59, Vector((0.16,) * 3), "CONSTANT")
 place(you, T0["air"], (-1.0, 7.9), math.radians(90))
 pose(you, T0["air"], arms=(10, 50), lean=5, interp="CONSTANT")
 pose(you, F("air", 2.0), arms=(10, 70), lean=8)
 pose(you, F("air", 4.0), arms=(10, 45), lean=5)
-shot("air", ((0.6, 5.3, 1.7), (-2.3, 7.4, 1.0), 26), ((0.3, 5.6, 1.6), (-2.2, 8.3, 1.1), 28), 2.8)
+shot("air", ((2.5, 5.0, 1.75), (-1.9, 7.5, 1.2), 22), ((2.3, 5.4, 1.65), (-1.9, 7.9, 1.2), 24), 3.5)
 
 # 11 open: four weeks later, a bright morning; the watchman leaves, the cross comes off, the door opens
 tod(T0["open"], "dawn")

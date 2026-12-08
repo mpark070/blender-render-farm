@@ -1,1 +1,1 @@
-{"script":"studio/blender/plague.py","name":"plague","preview_frames":[68,258,490,660,800,940,1141,1230,1387,1572,1743,1893],"full":false,"end":1986,"machines":40,"samples":16,"res":1080,"fps":30}
+{"script": "studio/blender/plague.py", "name": "plague", "preview_frames": [83, 219, 335, 438, 556, 685, 788, 875, 945, 1004, 1087, 1185, 1269, 1344, 1416, 1485, 1569, 1661, 1760, 1864, 1954, 2035, 2111, 2185], "full": false, "end": 2213, "machines": 40, "samples": 16, "res": 1080, "fps": 30}

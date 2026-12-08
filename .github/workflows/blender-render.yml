@@ -25,8 +25,9 @@ jobs:
               n, end = j["machines"], j["end"]
               step = -(-end // n)
               ranges = [f"{s}-{min(s + step - 1, end)}" for s in range(1, end + 1, step)]
-          else:
-              ranges = ["preview"]
+          else:  # preview stills, four per runner
+              fr = j["preview_frames"]
+              ranges = ["p" + "_".join(map(str, fr[i:i + 4])) for i in range(0, len(fr), 4)]
           print("ranges=" + json.dumps(ranges))
           print("job=" + json.dumps(j))
           EOF
@@ -51,8 +52,8 @@ jobs:
           res=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['res'])")
           r="${{ matrix.range }}"
           run() { ./blender/blender -b -P "$script" -- --out renders --start $1 --end $2 --samples $3 --res $res > blender.log 2>&1 || true; grep -E -A14 Traceback blender.log || true; tail -4 blender.log; }
-          if [ "$r" = preview ]; then
-            for f in $(echo "$JOB" | python3 -c "import json,sys;print(' '.join(map(str,json.load(sys.stdin)['preview_frames'])))"); do run $f $f 8; done
+          if [ "${r:0:1}" = p ]; then
+            for f in $(echo "${r:1}" | tr _ ' '); do run $f $f 8; done
           else
             run ${r%-*} ${r#*-} $samples
           fi
