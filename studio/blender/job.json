@@ -1,8 +1,13 @@
 {
   "script": "studio/blender/wolf_guard.py",
   "name": "wolfguard",
-  "preview_frames": [20, 100, 180, 260, 330, 395, 440, 512, 600, 690],
-  "full": true,
+  "preview_frames": [
+    40,
+    262,
+    460,
+    690
+  ],
+  "full": false,
   "end": 720,
   "machines": 30,
   "samples": 20,

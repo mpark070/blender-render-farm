@@ -705,6 +705,113 @@ for fr in range(1, LENGTH + 2):
 for o in (cam, cam.data):
     linear_keys(o)
 
+# ---------------------------------------------------------------------------------------------------------------
+# Look: "clay diorama". The world is a round clay island on a table: matte clay with a fine bumpy surface, softly
+# rounded models, tufts instead of grass blades, soft warm light and a shallow, miniature-like depth of field.
+# ---------------------------------------------------------------------------------------------------------------
+STYLE = opt.get("style", "clay")
+ISLAND = 50.0  # metres; anything further out is dropped
+
+
+def clay_material(m):
+    if not (m and m.use_nodes):
+        return
+    nt = m.node_tree
+    b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if not b:
+        return
+    c = b.inputs["Base Color"].default_value
+    if not b.inputs["Base Color"].is_linked and 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 0.03:
+        b.inputs["Base Color"].default_value = (c[0] * 0.82 + 0.1, c[1] * 0.82 + 0.1, c[2] * 0.82 + 0.1, 1)  # pastel
+    metal = b.inputs["Metallic"].default_value > 0.5
+    b.inputs["Roughness"].default_value = 0.35 if metal else 0.62
+    b.inputs["Specular IOR Level"].default_value = 0.3
+    b.inputs["Subsurface Weight"].default_value = 0 if metal else 0.12
+    b.inputs["Subsurface Scale"].default_value = 0.03
+    b.inputs["Emission Strength"].default_value = 0
+    if not b.inputs["Normal"].is_linked:  # fine fingerprint-like unevenness
+        tc, nz, bump = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeBump")
+        nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 18, 6
+        bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.18, 0.02
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+
+
+def tufts(n, radius):
+    """Little clay grass tufts (three bent cones each) scattered over the island, as one mesh."""
+    verts, faces = [], []
+    for _ in range(n):
+        a, r = random.uniform(0, 2 * math.pi), radius * math.sqrt(random.random())
+        cx, cy = math.cos(a) * r, math.sin(a) * r
+        for _ in range(3):
+            h, w = random.uniform(0.08, 0.2), random.uniform(0.025, 0.045)
+            ox, oy = cx + random.uniform(-0.06, 0.06), cy + random.uniform(-0.06, 0.06)
+            lean = (random.uniform(-0.05, 0.05), random.uniform(-0.05, 0.05))
+            base = len(verts)
+            for k in range(6):
+                t = 2 * math.pi * k / 6
+                verts.append((ox + math.cos(t) * w, oy + math.sin(t) * w, 0))
+            verts.append((ox + lean[0], oy + lean[1], h))
+            for k in range(6):
+                faces.append((base + k, base + (k + 1) % 6, base + 6))
+    me = bpy.data.meshes.new("tufts")
+    me.from_pydata(verts, [], faces)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    o = bpy.data.objects.new("tufts", me)
+    scn.collection.objects.link(o)
+    o.data.materials.append(mat("tuft", (0.24, 0.5, 0.16), 0.6))
+
+
+if STYLE == "clay":
+    for o in [o for o in scn.objects if o.name.startswith(("grass", "Plane"))]:
+        bpy.data.objects.remove(o)
+    for o in [o for o in scn.objects if o.type == "MESH" and o.parent is None and o.name.startswith(("Cylinder", "Cone", "Icosphere"))
+              and Vector((o.location.x, o.location.y)).length > ISLAND - 2 and o.location.z < 30]:
+        bpy.data.objects.remove(o)  # trees and bushes that would hang off the island
+    # the island: a thick clay disc, green on top, soil-brown sides, on a pale table
+    top = prim("cylinder", mat("island", (0.3, 0.55, 0.22), 0.7), loc=(0, 0, -1.5), scale=(ISLAND, ISLAND, 1.5), vertices=96)
+    side = top.copy()
+    side.data = top.data.copy()
+    scn.collection.objects.link(side)
+    side.data.materials[0] = mat("soil", (0.36, 0.22, 0.12), 0.8)
+    side.scale = (ISLAND + 0.05, ISLAND + 0.05, 1.49)
+    top.location.z, top.scale.z = -0.05, 0.05
+    prim("plane", mat("table", (0.82, 0.74, 0.64), 0.5), loc=(0, 0, -3), size=600)
+    tufts(9000, ISLAND - 3)
+    for o in scn.objects:  # clouds come in close and hang over the island like props
+        if o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith("cloud"):
+            o.location = (o.location.x * 0.3, o.location.y * 0.3, 14 + (o.location.z - 45) * 0.3)  # keeps each cluster together
+            o.scale = o.scale * 0.3
+    for m in bpy.data.materials:
+        clay_material(m)
+    for o in scn.objects:  # soften every animal, tree and prop into rounded clay shapes
+        if o.type == "MESH" and o.name not in ("tufts",) and not o.name.startswith("Plane") and len(o.data.vertices) < 20000:
+            sub = o.modifiers.new("clay", "SUBSURF")
+            sub.levels = sub.render_levels = 2
+            for poly in o.data.polygons:
+                poly.use_smooth = True
+    for o in (top, side):
+        o.modifiers.clear()
+    # soft warm studio light and a pale backdrop instead of a sky
+    w = scn.world.node_tree
+    for n in list(w.nodes):
+        if n.type not in ("BACKGROUND", "OUTPUT_WORLD"):
+            w.nodes.remove(n)
+    tc, sep, ramp = w.nodes.new("ShaderNodeTexCoord"), w.nodes.new("ShaderNodeSeparateXYZ"), w.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.98, 0.86, 0.74, 1)
+    ramp.color_ramp.elements[1].position = 0.75
+    ramp.color_ramp.elements[1].color = (0.62, 0.76, 0.92, 1)
+    w.links.new(tc.outputs["Generated"], sep.inputs[0])
+    w.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    w.links.new(ramp.outputs["Color"], w.nodes["Background"].inputs["Color"])
+    w.nodes["Background"].inputs["Strength"].default_value = 0.9
+    sun.data.energy, sun.data.angle, sun.data.color = 2.6, math.radians(14), (1.0, 0.9, 0.78)
+    cam.data.dof.aperture_fstop = 1.1  # shallow focus: reads as a miniature
+    scn.view_settings.view_transform = "AgX"
+    scn.view_settings.look = "AgX - Punchy"
+
 if opt.get("probe"):  # debugging: where things really are vs. where the paths say, then stop
     print("PROBE speeds dog", dog_v, "wolf", wv)
     print("PROBE dog head", HEAD_OFF, "front", DOG_FRONT)
