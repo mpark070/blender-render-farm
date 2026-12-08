@@ -134,7 +134,7 @@ sky = Sky({  # horizon, zenith, strength, stars, sun energy, sun colour, elevati
     "summer": ((1.0, 0.93, 0.8), (0.32, 0.58, 0.95), 1.15, 0.0, 5.0, (1, 0.96, 0.86), 72, -15),
     "winter": ((0.95, 0.86, 0.72), (0.38, 0.58, 0.9), 1.0, 0.0, 3.4, (1, 0.92, 0.8), 33, -15),
     "dusk": ((1.0, 0.5, 0.25), (0.25, 0.22, 0.45), 0.8, 0.0, 1.5, (1, 0.55, 0.3), 6, -60),
-    "night": ((0.05, 0.07, 0.15), (0.01, 0.014, 0.04), 0.75, 0.45, 0.3, (0.6, 0.72, 1.0), 50, -15),
+    "night": ((0.14, 0.18, 0.34), (0.03, 0.05, 0.13), 0.9, 0.45, 1.1, (0.6, 0.72, 1.0), 50, -15),
     "dawn": ((1.0, 0.72, 0.5), (0.4, 0.55, 0.85), 0.95, 0.0, 2.2, (1, 0.76, 0.55), 10, 60),
     # the cutaway shots: sun from the north-west so it falls on the cut face the camera looks at
     "cutday": ((0.95, 0.86, 0.72), (0.38, 0.58, 0.9), 1.0, 0.0, 3.4, (1, 0.92, 0.8), 40, 160),
@@ -396,6 +396,7 @@ for p in (you, *workers):
     place(p, 1, (-70, -70))
 
 cam = Camera()
+cam.track = True
 
 
 def dig(p, f0, f1, period=16):
@@ -421,7 +422,8 @@ def carry_block(p, blk, f0, f1, a, b):
 # ---------------------------------------------------------------------------------------------------------------
 key(wall, "scale", 1, Vector((1, 1, 0.001)), "CONSTANT")
 key(pool_lid, "scale", 1, Vector((1, 1, 1)), "CONSTANT")
-key(water, "location", 1, Vector((0, 0, 0)), "CONSTANT")
+W0 = Vector(water.location)  # the slab starts sunk in the pool floor and rises 0.47 m as the pool fills
+key(water, "location", 1, W0, "CONSTANT")
 key(channel, "scale", 1, Vector((0.001, 1, 1)), "CONSTANT")
 for b in blocks:
     hide_r(b, 1)
@@ -485,9 +487,9 @@ pose(you, T0["water"], arms=(30, 0), interp="CONSTANT")
 key(lantern_light.data, "energy", T0["water"], 25, "CONSTANT")
 key(channel, "scale", F("water", 0.3), Vector((0.001, 1, 1)), "BEZIER")
 key(channel, "scale", F("water", 2.2), Vector((1, 1, 1)), "CONSTANT")
-key(water, "location", F("water", 1.8), Vector((0, 0, 0)), "BEZIER")
-key(water, "location", F("water", -0.5), Vector((0, 0, 0.47)), "CONSTANT")
-cam.shot("water", ((-19, 7, 3.5), (-80, 2.5, 4), 26), ((-27, 10, 6.5), (-8, 2.5, -0.2), 24), 12)  # north of the wall
+key(water, "location", F("water", 1.8), W0, "BEZIER")
+key(water, "location", F("water", -0.5), W0 + Vector((0, 0, 0.47)), "CONSTANT")
+cam.shot("water", ((-19, 7, 5), (-120, 2.5, 2), 26), ((-27, 10, 6.5), (-8, 2.5, -0.2), 24), 12)  # north of the wall
 
 # 5 freeze: the clear sky draws the heat out of the water; by morning it is ice
 for i, o in enumerate(heat):
@@ -539,7 +541,7 @@ for i in range(NB):
         hide_r(bands[side][i], f, False)
 for v in vents:
     hide_r(v, F("dome", -1.4), False)
-cam.shot("dome", ((20, 0, 5), (0, 16, 5), 24), ((17, 33, 9), (0, 16, 5.5), 24), 14)
+cam.shot("dome", ((23, 5, 6), (0, 16, 4), 24), ((17, 33, 9), (0, 16, 5.5), 24), 14)
 
 # 8 mortar: sarooj: sand, clay, lime, ash, egg whites and goat hair
 sky(T0["mortar"], "winter")
@@ -586,7 +588,7 @@ for k, pair in enumerate(layers[4:]):
     for o in pair[:2]:
         hide_r(o, f, False)
     sky(f, "moon" if k % 2 == 0 else "cutday")
-cam.shot("repeat", ((0, 31, -0.5), (0, 16, -3.0), 30), ((0, 28.5, 0.5), (0, 16, -2.0), 30), 22)
+cam.shot("repeat", ((0, 34, 0.5), (0, 16, -3.0), 30), ((0, 28.5, 0.5), (0, 16, -2.0), 30), 22)
 
 # 11 payoff: midsummer, 45 degrees; you open the door and come out with a frozen dessert
 sky(T0["payoff"], "summer")
@@ -604,12 +606,7 @@ pose(you, F("payoff", 6.0), arms=(62, 62), lean=6)
 a = ((34, 2, 16), (2, 14, 3), 24)
 m = ((17, 12.5, 3.2), (9.6, 16, 1.3), 28)
 b = ((11.9, 15.0, 1.55), (10.75, 16.0, 1.15), 45)
-cam.shot("payoff", a, b, 6)
-for f, (p, t, lens), interp in ((F("payoff", 3.4), m, "BEZIER"),):
-    key(cam.obj, "location", f, Vector(p), interp)
-    key(cam.obj, "rotation_euler", f, cam.look(p, t), interp)
-    key(cam.data, "lens", f, lens, interp)
-    key(cam.data.dof, "focus_distance", f, (Vector(t) - Vector(p)).length, interp)
-key(cam.obj, "rotation_euler", LAST("payoff"), cam.look(b[0], b[1]), "CONSTANT")
+cam.move(T0["payoff"], F("payoff", 3.4), a, m, 6)
+cam.move(F("payoff", 3.4), LAST("payoff"), m, b, 6)
 
 finish(LENGTH)

@@ -376,11 +376,26 @@ class Camera:
 
     def shot(self, name, a, b, fstop=2.8, ease="BEZIER"):
         """Camera move over a shot: a and b are (position, look-at, lens). Holds at the end so the cut is clean."""
+        if getattr(self, "track", False):
+            return self.move(T0[name], LAST(name), a, b, fstop)
         for f, (p, t, lens), interp in ((T0[name], a, ease), (LAST(name), b, "CONSTANT")):
             key(self.obj, "location", f, Vector(p), interp)
             key(self.obj, "rotation_euler", f, self.look(p, t), interp)
             key(self.data, "lens", f, lens, interp)
             key(self.data.dof, "focus_distance", f, (Vector(t) - Vector(p)).length, interp)
+            key(self.data.dof, "aperture_fstop", f, fstop, interp)
+
+    def move(self, f0, f1, a, b, fstop=2.8):
+        """Eased move from a to b that keeps the look-at point on target the whole way (keyed every 4 frames)."""
+        for f in [*range(f0, f1, 4), f1]:
+            s = (f - f0) / max(f1 - f0, 1)
+            e = s * s * (3 - 2 * s)
+            p, t = Vector(a[0]).lerp(Vector(b[0]), e), Vector(a[1]).lerp(Vector(b[1]), e)
+            interp = "CONSTANT" if f == f1 else "LINEAR"
+            key(self.obj, "location", f, p, interp)
+            key(self.obj, "rotation_euler", f, self.look(p, t), interp)
+            key(self.data, "lens", f, a[2] + (b[2] - a[2]) * e, interp)
+            key(self.data.dof, "focus_distance", f, (t - p).length, interp)
             key(self.data.dof, "aperture_fstop", f, fstop, interp)
 
 
