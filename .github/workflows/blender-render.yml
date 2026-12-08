@@ -50,7 +50,7 @@ jobs:
           samples=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['samples'])")
           res=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['res'])")
           r="${{ matrix.range }}"
-          run() { ./blender/blender -b -P "$script" -- --out renders --start $1 --end $2 --samples $3 --res $res 2>&1 | grep -E "Fra:.*Rendering|Traceback|Error|rror:" | tail -15; }
+          run() { ./blender/blender -b -P "$script" -- --out renders --start $1 --end $2 --samples $3 --res $res 2>&1 | grep -E -A14 "Fra:.*Rendering|Traceback" | grep -v "Fra:" ; true; }
           if [ "$r" = preview ]; then
             for f in $(echo "$JOB" | python3 -c "import json,sys;print(' '.join(map(str,json.load(sys.stdin)['preview_frames'])))"); do run $f $f 8; done
           else

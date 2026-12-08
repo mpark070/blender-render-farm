@@ -580,7 +580,7 @@ def person(name, coat, loc, yaw=0.0, skirt=None, hat=None, legs=(0.22, 0.17, 0.1
 
 
 def yaw_to(a, b):
-    d = Vector(b) - Vector(a)
+    d = Vector(tuple(b)[:2]) - Vector(tuple(a)[:2])
     return math.atan2(-d.x, d.y)
 
 

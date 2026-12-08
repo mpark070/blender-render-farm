@@ -1,1 +1,1 @@
-studio/blender/wolf_guard.py
+studio/blender/plague.py
