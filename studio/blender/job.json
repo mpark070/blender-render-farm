@@ -1,1 +1,1 @@
-{"script": "studio/blender/plague.py", "name": "plague", "preview_frames": [255, 1342, 1400, 1470, 1520, 1590, 1655, 1700], "full": true, "end": 2213, "machines": 40, "samples": 12, "res": 1080, "fps": 30}
+{"script":"studio/blender/icehouse.py","name":"icehouse","preview_frames":[100,330,440,640,860,990,1200,1400,1560,1760,1830,2080],"full":false,"end":2085,"machines":40,"samples":12,"res":1080,"fps":30}
