@@ -21,7 +21,9 @@ jobs:
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json
           j = json.load(open("studio/blender/job.json"))
-          if j.get("full"):
+          if j.get("full") and j.get("ranges"):  # explicit "a-b" chunks, to redo the ones that failed
+              ranges = j["ranges"]
+          elif j.get("full"):
               n, start, end = j["machines"], j.get("start", 1), j["end"]  # "start" re-renders part of a film
               step = -(-(end - start + 1) // n)
               ranges = [f"{s}-{min(s + step - 1, end)}" for s in range(start, end + 1, step)]
@@ -35,7 +37,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:

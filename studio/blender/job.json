@@ -1,1 +1,1 @@
-{"script":"studio/blender/icehouse.py","name":"icehouse","preview_frames":[100,330,440,640,860,990,1200,1400,1560,1760,1830,2080],"full":false,"end":2085,"machines":40,"samples":12,"res":1080,"fps":30}
+{"script": "studio/blender/icehouse.py", "name": "icehouse", "preview_frames": [66, 132, 248, 299, 351, 439, 476, 577, 640, 758, 812, 867, 970, 1019, 1122, 1176, 1230, 1350, 1417, 1544, 1605, 1667, 1787, 1846, 1977, 2049, 2120, 2189], "full": false, "end": 2191, "machines": 40, "samples": 12, "res": 1080, "fps": 30}

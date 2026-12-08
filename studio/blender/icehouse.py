@@ -19,7 +19,7 @@ from clay import (F, LAST, T0, Camera, Sky, add, box, empty, finish, hide, key, 
                   place, pop, pose, revolve, show, span, walk, yaw_to, bsdf)
 
 # ---- Timeline: seconds per shot = its narration line + 0.6 s (the studio's lead and tail). ----
-DUR = [("hook", 6.5), ("wall", 6.4), ("pool", 3.6), ("water", 6.3), ("freeze", 6.9), ("cut", 4.8), ("dome", 6.8), ("mortar", 5.8), ("physics", 7.4), ("repeat", 5.4), ("payoff", 9.6)]
+DUR = [("hook", 6.53), ("wall", 6.83), ("pool", 3.71), ("water", 6.36), ("freeze", 7.23), ("cut", 4.9), ("dome", 7.2), ("mortar", 6.63), ("physics", 8.16), ("repeat", 5.91), ("payoff", 9.57)]
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 
@@ -27,6 +27,9 @@ scn = clay.scn
 def hide_r(o, frame, hidden=True):
     """Take an object (and its children) out of the render from a frame on, or bring it back."""
     for x in [o, *o.children_recursive]:
+        if "hr" not in x and frame > 1:  # visible until the first key, not hidden from the start
+            key(x, "hide_render", 1, False, "CONSTANT")
+        x["hr"] = 1
         key(x, "hide_render", frame, hidden, "CONSTANT")
 
 
@@ -133,6 +136,9 @@ sky = Sky({  # horizon, zenith, strength, stars, sun energy, sun colour, elevati
     "dusk": ((1.0, 0.5, 0.25), (0.25, 0.22, 0.45), 0.8, 0.0, 1.5, (1, 0.55, 0.3), 6, -60),
     "night": ((0.05, 0.07, 0.15), (0.01, 0.014, 0.04), 0.75, 0.45, 0.3, (0.6, 0.72, 1.0), 50, -15),
     "dawn": ((1.0, 0.72, 0.5), (0.4, 0.55, 0.85), 0.95, 0.0, 2.2, (1, 0.76, 0.55), 10, 60),
+    # the cutaway shots: sun from the north-west so it falls on the cut face the camera looks at
+    "cutday": ((0.95, 0.86, 0.72), (0.38, 0.58, 0.9), 1.0, 0.0, 3.4, (1, 0.92, 0.8), 40, 160),
+    "moon": ((0.16, 0.2, 0.36), (0.04, 0.06, 0.15), 0.9, 0.4, 1.6, (0.6, 0.72, 1.0), 40, 160),
 })
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -266,12 +272,13 @@ door = empty("door_hinge", (9.44, 15.45, 0))
 span(WOOD, 0.0, 0.05, 0.0, 1.1, 0.0, 2.1, parent=door, bevel=0.01)
 for zz in (0.4, 1.7):
     span(IRON, 0.05, 0.07, 0.05, 1.0, zz, zz + 0.06, parent=door, bevel=0.01)
-vents_n = []
+vents_n, vents = [], []
 for i, a in enumerate((0.6, 2.2, 3.9, 5.4)):  # cold-air entries at the base of the dome
     x, y = PC.x + (DOME_R + 0.05) * math.cos(a), PC.y + (DOME_R + 0.05) * math.sin(a)
     if abs(x - 7.6) < 1.8 and abs(y - 16) < 2:
         continue
     v = box(DARK, (x, y, 0.4), (0.8, 0.8, 0.7), rot=(0, 0, a), bevel=0)
+    vents.append(v)
     if y > PC.y:
         vents_n.append(v)
 
@@ -366,7 +373,7 @@ for w in workers:  # a spade in the right hand
     box(IRON, (0, 0, -0.56), (0.22, 0.02, 0.26), parent=t, bevel=0.01)
     tools.append(t)
 cube = box(WATER, (0, 0.07, -0.62), (0.09, 0.09, 0.09), parent=you["arm"][1], bevel=0.015)  # the ice cube in the hook
-puddle = add("cylinder", WATER, (-0.25, -20.55, 0.004), (0.001, 0.001, 0.004), vertices=32)
+puddle = add("cylinder", WATER, (-0.25, -20.55, 0.004), (0.16, 0.13, 0.004), vertices=32)
 lantern = empty("lantern", (0, 0.05, -0.62), parent=you["arm"][0])
 span(IRON, -0.08, 0.08, -0.08, 0.08, -0.24, -0.22, parent=lantern, bevel=0)
 span(IRON, -0.08, 0.08, -0.08, 0.08, -0.02, 0.0, parent=lantern, bevel=0)
@@ -382,8 +389,8 @@ for k in range(14):
 add("uv_sphere", SYRUP, (0.04, -0.03, 0.07), (0.025, 0.025, 0.02), parent=bowl, segments=12, ring_count=6)
 bowl.parent = you["torso"]
 key(bowl, "scale", 1, Vector((0.001,) * 3), "CONSTANT")
-for o in (cube, lantern):
-    key(o, "scale", 1, Vector((1, 1, 1)), "CONSTANT")
+show(cube, 1)
+key(lantern, "scale", 1, Vector((1, 1, 1)), "CONSTANT")
 for p in (you, *workers):
     pose(p, 1, interp="CONSTANT")
     place(p, 1, (-70, -70))
@@ -425,6 +432,8 @@ for side in "SN":
     for o in bands[side]:
         hide_r(o, 1)
 hide_r(porch, 1)
+for v in vents:
+    hide_r(v, 1)
 hide_r(door, 1)
 key(door, "rotation_euler", 1, Euler((0, 0, 0)), "CONSTANT")
 key(lantern_light.data, "energy", 1, 0, "CONSTANT")
@@ -433,10 +442,11 @@ key(lantern_light.data, "energy", 1, 0, "CONSTANT")
 sky(T0["hook"], "summer")
 place(you, T0["hook"], (0, -20), math.pi)
 pose(you, T0["hook"], arms=(5, 72), interp="CONSTANT")
-key(cube, "scale", F("hook", 0.4), Vector((1, 1, 1)), "BEZIER")
-key(cube, "scale", F("hook", 3.4), Vector((0.001,) * 3), "CONSTANT")
-key(puddle, "scale", F("hook", 0.8), Vector((0.001, 0.001, 1)), "BEZIER")
-key(puddle, "scale", F("hook", 3.6), Vector((0.16, 0.13, 1)), "CONSTANT")
+show(cube, F("hook", 0.4), 1, "BEZIER")
+hide(cube, F("hook", 3.4))
+show(puddle, 1, (0.006, 0.006, 1))
+show(puddle, F("hook", 0.8), (0.006, 0.006, 1), "BEZIER")
+show(puddle, F("hook", 3.6), 1)
 pose(you, F("hook", 3.6), arms=(5, 60), lean=8)
 cam.shot("hook", ((0.35, -21.8, 1.4), (-0.22, -20.55, 1.08), 50), ((7, -36, 6), (0, -20, 1.6), 24), 4.0)
 
@@ -477,19 +487,19 @@ key(channel, "scale", F("water", 0.3), Vector((0.001, 1, 1)), "BEZIER")
 key(channel, "scale", F("water", 2.2), Vector((1, 1, 1)), "CONSTANT")
 key(water, "location", F("water", 1.8), Vector((0, 0, 0)), "BEZIER")
 key(water, "location", F("water", -0.5), Vector((0, 0, 0.47)), "CONSTANT")
-cam.shot("water", ((-12, -7, 4.5), (-70, 4, 5), 28), ((-15, -6, 5), (-6, 2.5, 0), 24), 12)
+cam.shot("water", ((-19, 7, 3.5), (-80, 2.5, 4), 26), ((-27, 10, 6.5), (-8, 2.5, -0.2), 24), 12)  # north of the wall
 
 # 5 freeze: the clear sky draws the heat out of the water; by morning it is ice
 for i, o in enumerate(heat):
-    f0 = T0["freeze"] + 4 + i * 9
+    f0 = F("freeze", 1.7) + i * 7
     x = -13 + i * 3.6
     fly(o, f0, f0 + 50, (x, 2.5, 0.2), (x, 2.5, 6.5), 0.9)
-key(lantern_light.data, "energy", F("freeze", 2.0), 25, "BEZIER")
-key(lantern_light.data, "energy", F("freeze", 4.5), 0, "CONSTANT")
-sky(F("freeze", 2.6), "night", "BEZIER")
-sky(F("freeze", -0.4), "dawn", "CONSTANT")
-freeze(F("freeze", 2.4), 0)
-freeze(F("freeze", 4.6), 1, "CONSTANT")
+key(lantern_light.data, "energy", F("freeze", 3.9), 25, "BEZIER")
+key(lantern_light.data, "energy", F("freeze", 6.0), 0, "CONSTANT")
+sky(F("freeze", 3.9), "night", "BEZIER")
+sky(F("freeze", -0.5), "dawn", "CONSTANT")
+freeze(F("freeze", 3.8), 0)
+freeze(F("freeze", 5.9), 1, "CONSTANT")
 place(you, T0["freeze"], (-17.4, 4.0))
 cam.shot("freeze", ((9, 13, 7.5), (-2, 2.5, 0), 24), ((6, 10, 5.5), (-3, 2.5, 0), 24), 12)
 
@@ -527,11 +537,13 @@ for i in range(NB):
     f = F("dome", 0.3) + round(i * (F("dome", -1.4) - F("dome", 0.3)) / NB)
     for side in "SN":
         hide_r(bands[side][i], f, False)
+for v in vents:
+    hide_r(v, F("dome", -1.4), False)
 cam.shot("dome", ((20, 0, 5), (0, 16, 5), 24), ((17, 33, 9), (0, 16, 5.5), 24), 14)
 
 # 8 mortar: sarooj: sand, clay, lime, ash, egg whites and goat hair
 sky(T0["mortar"], "winter")
-for o, s in zip(ingredients, (1.9, 2.4, 2.85, 3.3, 3.9, 4.7)):
+for o, s in zip(ingredients, (2.05, 2.65, 3.1, 3.6, 4.1, 5.15)):  # as each is named
     pop(o, F("mortar", s))
 w = workers[0]
 place(w, T0["mortar"], (MAT_C.x + 0.3, MAT_C.y + 1.55), math.pi)
@@ -540,7 +552,7 @@ hide_r(tools[0], T0["mortar"])
 cam.shot("mortar", ((13.2, 8.3, 1.9), (10.4, 11.6, 0.25), 32), ((12.6, 8.9, 1.5), (10.5, 11.5, 0.25), 36), 5.6)
 
 # 9 physics: the dome in cross-section; warm air rises out of the top, cold air sinks onto the ice, meltwater drains
-sky(T0["physics"], "winter")
+sky(T0["physics"], "cutday")
 for o in NORTH:
     hide_r(o, T0["physics"])
 for o in ingredients:
@@ -550,17 +562,17 @@ for pair in layers[1:4]:
     for o in pair[:2]:  # south halves only: the north halves are cut away
         hide_r(o, T0["physics"], False)
 for i, o in enumerate(warm):
-    f0 = F("physics", 0.3) + i * 14
+    f0 = F("physics", 0.1) + i * 12
     x = (-2.4, 1.8, -0.6, 2.6, -1.8, 0.4)[i]
-    fly(o, f0, f0 + 75, (x * 0.8, PC.y - 0.4, 0.5), (x * 0.15, PC.y - 0.4, DOME_H + 2.5), 1.0)
+    fly(o, f0, f0 + 75, (x * 0.8, PC.y - 0.4, 0.5), (x * 0.15, PC.y - 0.4, DOME_H + 2.5), 1.4)
 for i, o in enumerate(cold):
-    f0 = F("physics", 1.6) + i * 14
+    f0 = F("physics", 2.45) + i * 12
     side = 1 if i % 2 else -1
-    fly(o, f0, f0 + 60, (side * 9.5, PC.y - 0.4, 1.0), (side * 3.2, PC.y - 0.4, -2.5), 1.0)
+    fly(o, f0, f0 + 60, (side * 9.5, PC.y - 0.4, 1.0), (side * 3.2, PC.y - 0.4, -2.5), 1.4)
     key(o, "rotation_euler", f0, Euler((math.pi, side * 0.9, 0)), "CONSTANT")
 for i, d in enumerate(drops):
     for c in range(3):
-        f0 = F("physics", 3.4) + i * 7 + c * 34
+        f0 = F("physics", 4.75) + i * 7 + c * 30
         key(d, "location", f0, Vector((0, PC.y - 0.1, -PIT_D + 0.05)), "LINEAR")
         key(d, "location", f0 + 30, Vector((0, PC.y - 0.1, -8.0)), "CONSTANT")
 cam.shot("physics", ((0, 46, 3.5), (0, 16, 1.0), 30), ((0, 42, 3.0), (0, 16, 0.6), 30), 30)
@@ -573,7 +585,7 @@ for k, pair in enumerate(layers[4:]):
     f = F("repeat", 0.3) + round(k * (F("repeat", -0.8) - F("repeat", 0.3)) / n)
     for o in pair[:2]:
         hide_r(o, f, False)
-    sky(f, "night" if k % 2 == 0 else "winter")
+    sky(f, "moon" if k % 2 == 0 else "cutday")
 cam.shot("repeat", ((0, 31, -0.5), (0, 16, -3.0), 30), ((0, 28.5, 0.5), (0, 16, -2.0), 30), 22)
 
 # 11 payoff: midsummer, 45 degrees; you open the door and come out with a frozen dessert
@@ -584,11 +596,11 @@ hide_r(you["root"], T0["payoff"], False)
 hide(lantern, T0["payoff"])
 key(bowl, "scale", T0["payoff"], Vector((1, 1, 1)), "CONSTANT")
 place(you, T0["payoff"], (8.6, 16.0), -math.pi / 2)
-pose(you, T0["payoff"], arms=(68, 68), interp="CONSTANT")
-key(door, "rotation_euler", F("payoff", 2.4), Euler((0, 0, 0)), "BEZIER")
-key(door, "rotation_euler", F("payoff", 3.2), Euler((0, 0, math.radians(-105))), "CONSTANT")
-walk(you, F("payoff", 3.0), F("payoff", 5.0), (8.6, 16.0), (10.3, 16.0), arms=(68, 68))
-pose(you, F("payoff", 6.0), arms=(80, 80), lean=6)
+pose(you, T0["payoff"], arms=(55, 55), interp="CONSTANT")
+key(door, "rotation_euler", F("payoff", 2.6), Euler((0, 0, 0)), "BEZIER")
+key(door, "rotation_euler", F("payoff", 3.4), Euler((0, 0, math.radians(-105))), "CONSTANT")
+walk(you, F("payoff", 3.2), F("payoff", 5.0), (8.6, 16.0), (10.3, 16.0), arms=(55, 55))
+pose(you, F("payoff", 6.0), arms=(62, 62), lean=6)
 a = ((34, 2, 16), (2, 14, 3), 24)
 m = ((17, 12.5, 3.2), (9.6, 16, 1.3), 28)
 b = ((11.9, 15.0, 1.55), (10.75, 16.0, 1.15), 45)
