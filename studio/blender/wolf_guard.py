@@ -722,7 +722,7 @@ def clay_material(m):
         return
     c = b.inputs["Base Color"].default_value
     if not b.inputs["Base Color"].is_linked and 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 0.03:
-        b.inputs["Base Color"].default_value = (c[0] * 0.82 + 0.1, c[1] * 0.82 + 0.1, c[2] * 0.82 + 0.1, 1)  # pastel
+        b.inputs["Base Color"].default_value = (c[0] * 0.92 + 0.04, c[1] * 0.92 + 0.04, c[2] * 0.92 + 0.04, 1)  # a touch pastel
     metal = b.inputs["Metallic"].default_value > 0.5
     b.inputs["Roughness"].default_value = 0.35 if metal else 0.62
     b.inputs["Specular IOR Level"].default_value = 0.3
@@ -745,8 +745,8 @@ def tufts(n, radius):
         a, r = random.uniform(0, 2 * math.pi), radius * math.sqrt(random.random())
         cx, cy = math.cos(a) * r, math.sin(a) * r
         for _ in range(3):
-            h, w = random.uniform(0.08, 0.2), random.uniform(0.025, 0.045)
-            ox, oy = cx + random.uniform(-0.06, 0.06), cy + random.uniform(-0.06, 0.06)
+            h, w = random.uniform(0.05, 0.11), random.uniform(0.02, 0.035)
+            ox, oy = cx + random.uniform(-0.05, 0.05), cy + random.uniform(-0.05, 0.05)
             lean = (random.uniform(-0.05, 0.05), random.uniform(-0.05, 0.05))
             base = len(verts)
             for k in range(6):
@@ -779,7 +779,7 @@ if STYLE == "clay":
     side.scale = (ISLAND + 0.05, ISLAND + 0.05, 1.49)
     top.location.z, top.scale.z = -0.05, 0.05
     prim("plane", mat("table", (0.82, 0.74, 0.64), 0.5), loc=(0, 0, -3), size=600)
-    tufts(9000, ISLAND - 3)
+    tufts(26000, ISLAND - 3)
     for o in scn.objects:  # clouds come in close and hang over the island like props
         if o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith("cloud"):
             o.location = (o.location.x * 0.3, o.location.y * 0.3, 14 + (o.location.z - 45) * 0.3)  # keeps each cluster together
@@ -788,6 +788,11 @@ if STYLE == "clay":
         clay_material(m)
     for o in scn.objects:  # soften every animal, tree and prop into rounded clay shapes
         if o.type == "MESH" and o.name not in ("tufts",) and not o.name.startswith("Plane") and len(o.data.vertices) < 20000:
+            bm = bmesh.new()  # the models ship with every face cut loose; join them so rounding keeps one skin
+            bm.from_mesh(o.data)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+            bm.to_mesh(o.data)
+            bm.free()
             sub = o.modifiers.new("clay", "SUBSURF")
             sub.levels = sub.render_levels = 2
             for poly in o.data.polygons:
@@ -801,8 +806,9 @@ if STYLE == "clay":
             w.nodes.remove(n)
     tc, sep, ramp = w.nodes.new("ShaderNodeTexCoord"), w.nodes.new("ShaderNodeSeparateXYZ"), w.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color = (0.98, 0.86, 0.74, 1)
-    ramp.color_ramp.elements[1].position = 0.75
-    ramp.color_ramp.elements[1].color = (0.62, 0.76, 0.92, 1)
+    ramp.color_ramp.elements[0].position = 0.02
+    ramp.color_ramp.elements[1].position = 0.3
+    ramp.color_ramp.elements[1].color = (0.32, 0.58, 0.95, 1)
     w.links.new(tc.outputs["Generated"], sep.inputs[0])
     w.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
     w.links.new(ramp.outputs["Color"], w.nodes["Background"].inputs["Color"])
@@ -811,6 +817,7 @@ if STYLE == "clay":
     cam.data.dof.aperture_fstop = 1.1  # shallow focus: reads as a miniature
     scn.view_settings.view_transform = "AgX"
     scn.view_settings.look = "AgX - Punchy"
+    scn.view_settings.exposure = 0.3
 
 if opt.get("probe"):  # debugging: where things really are vs. where the paths say, then stop
     print("PROBE speeds dog", dog_v, "wolf", wv)
