@@ -136,9 +136,16 @@ def span(m, x0, x1, y0, y1, z0, z1, **kw):
 
 
 def key(owner, attr, frame, value, interp="BEZIER"):
-    PREF.keyframe_new_interpolation_type = interp
     setattr(owner, attr, value)
     owner.keyframe_insert(attr, frame=frame)
+    # The preference for new keys is ignored in background mode, so set each key's interpolation directly.
+    idd = owner.id_data
+    path = attr if isinstance(owner, bpy.types.ID) else owner.path_from_id(attr)
+    for fc in idd.animation_data.action.fcurves:
+        if fc.data_path == path:
+            for kp in fc.keyframe_points:
+                if abs(kp.co.x - frame) < 0.5:
+                    kp.interpolation = interp
 
 
 def text(body, m, loc, size, rot=(math.pi / 2, 0, 0), parent=None):
@@ -750,8 +757,15 @@ def shot(name, a, b, fstop=2.8):
 # The film
 # ---------------------------------------------------------------------------------------------------------------
 # Hidden until their moment: the cross and the words, the wrapped body, the airing, the ropes
+def S(o, k):
+    """Scale k (a number or an (x, y, z)) relative to the object's built size."""
+    k = (k,) * 3 if isinstance(k, (int, float)) else k
+    return Vector([a * b for a, b in zip(o["s0"], k)])
+
+
 for o in (CROSS_V, CROSS_H, SIGN, WORDS, *airing, *ropes):
-    key(o, "scale", 1, Vector((0.001,) * 3), "CONSTANT")
+    o["s0"] = tuple(o.scale)
+    key(o, "scale", 1, S(o, 0.001), "CONSTANT")
 FULL = Vector((0.2, 0.85, 0.18))
 key(father, "scale", 1, Vector((0.001,) * 3), "CONSTANT")
 key(father, "location", 1, Vector((BED.x, BED.y, 0.66)), "CONSTANT")
@@ -786,15 +800,15 @@ key(door, "rotation_euler", T0["door"], Euler((0, 0, 0)), "CONSTANT")
 for p in (searcher1, searcher2):
     place(p, T0["door"], (-20, -20))
 for o, f0 in ((CROSS_V, F("door", 0.6)), (CROSS_H, F("door", 1.6))):
-    key(o, "scale", f0, Vector((1, 1, 0.001)) if o is CROSS_V else Vector((0.001, 1, 1)), "CONSTANT")
-    key(o, "scale", f0 + 18, Vector((1, 1, 1)), "CONSTANT")
+    key(o, "scale", f0, S(o, (1, 1, 0.001) if o is CROSS_V else (0.001, 1, 1)), "CONSTANT")
+    key(o, "scale", f0 + 18, S(o, 1), "CONSTANT")
     for i in range(1, 18, 3):  # paint going on in strokes
         k = i / 18
-        key(o, "scale", f0 + i, Vector((1, 1, k)) if o is CROSS_V else Vector((k, 1, 1)), "LINEAR")
+        key(o, "scale", f0 + i, S(o, (1, 1, k) if o is CROSS_V else (k, 1, 1)), "CONSTANT")
 for o in (SIGN, WORDS):
-    key(o, "scale", F("door", 2.8), Vector((0.001,) * 3), "BEZIER")
-    key(o, "scale", F("door", 3.15), Vector((1.08,) * 3), "BEZIER")
-    key(o, "scale", F("door", 3.35), Vector((1,) * 3), "CONSTANT")
+    key(o, "scale", F("door", 2.8), S(o, 0.001), "BEZIER")
+    key(o, "scale", F("door", 3.15), S(o, 1.08), "BEZIER")
+    key(o, "scale", F("door", 3.35), S(o, 1), "CONSTANT")
 shot("door", ((-1.0, 1.1, 1.55), (-1.0, 4.0, 1.5), 38), ((-1.0, 2.0, 1.6), (-1.0, 4.0, 1.55), 42), 4.0)
 
 # 4 watch: a watchman with a halberd stands at the door, day and night
@@ -881,16 +895,16 @@ for f, z in ((T0["pit"], z0), (F("pit", 0.6), z0), (F("pit", 4.6), z1)):
     for r, sx in zip(ropes, (-0.75, 0.75)):
         top = 0.95
         key(r, "location", f, Vector((34.5 + sx, -4.5, (top + z) / 2)), "BEZIER")
-        key(r, "scale", f, Vector((1, 1, max((top - z) / 2, 0.01))), "BEZIER")
+        key(r, "scale", f, Vector((r["s0"][0], r["s0"][1], max((top - z) / 2, 0.01))), "BEZIER")
 key(father, "location", F("pit", 4.6) + 1, Vector((34.5, -4.5, z1)), "CONSTANT")
 shot("pit", ((34.4, -12.6, 0.3), (34.4, -4.5, -0.7), 30), ((34.4, -11.3, 0.1), (34.4, -4.5, -0.8), 32), 5.6)
 
 # 10 air: morning inside; bedding and clothes hung by the fire, herbs smoking in a bowl
 tod(T0["air"], "day")
 for o in airing:
-    key(o, "scale", T0["air"], Vector((1, 1, 1)), "CONSTANT")
+    key(o, "scale", T0["air"], S(o, 1), "CONSTANT")
 for o in ropes:
-    key(o, "scale", T0["air"], Vector((0.001,) * 3), "CONSTANT")
+    key(o, "scale", T0["air"], S(o, 0.001), "CONSTANT")
 key(fire_light.data, "energy", T0["air"], 160, "CONSTANT")
 flicker(fire_light, 160, (T0["air"], LAST("air")), fire_flames)
 for i, pf in enumerate(puffs):
@@ -916,8 +930,8 @@ key(cart_light.data, "energy", T0["open"], 0, "CONSTANT")
 place(watchman, T0["open"], (0.2, 3.0), math.pi)
 walk(watchman, F("open", 0.3), F("open", 3.5), (0.2, 3.0), (6.5, 1.5), arms=(10, 12))
 for o in (CROSS_V, CROSS_H, SIGN, WORDS):
-    key(o, "scale", F("open", 1.0), Vector((1, 1, 1)), "BEZIER")
-    key(o, "scale", F("open", 1.6), Vector((0.001,) * 3), "CONSTANT")
+    key(o, "scale", F("open", 1.0), S(o, 1), "BEZIER")
+    key(o, "scale", F("open", 1.6), S(o, 0.001), "CONSTANT")
 key(door, "rotation_euler", F("open", 2.0), Euler((0, 0, 0)), "BEZIER")
 key(door, "rotation_euler", F("open", 2.8), Euler((0, 0, math.radians(95))), "CONSTANT")
 place(you, T0["open"], (-1.0, 5.0), math.pi)
