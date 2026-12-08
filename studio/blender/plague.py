@@ -656,7 +656,7 @@ bellman = person("bellman", (0.12, 0.11, 0.11), (-16, 0.4), hat="brim", legs=(0.
 bearer = person("bearer", (0.3, 0.26, 0.2), (-17.5, 1.0), hat="cap", legs=(0.25, 0.2, 0.14))
 digger = person("digger", (0.85, 0.82, 0.74), (35.3, -4.0), hat="cap", legs=(0.3, 0.24, 0.16))
 digger["root"].location.z = -DEPTH
-rope_men = [person(f"burier{i}", (0.28, 0.24, 0.2), (x, -4.5), hat="cap") for i, x in enumerate((32.55, 36.45))]
+rope_men = [person(f"burier{i}", (0.28, 0.24, 0.2), (x, -4.5), hat="cap") for i, x in enumerate((32.72, 36.28))]
 
 for s in (searcher1, searcher2):  # the red rod, three feet long, that searchers had to carry in the street
     add("cylinder", PAINT, (0, 0.0, -0.57), (0.013, 0.013, 0.457), parent=s["arm"][1], vertices=10)
@@ -790,6 +790,7 @@ place(you, T0["hook"], (stool.x - 0.05, stool.y), yaw_to(stool, BED))
 you["root"].location.z = 0
 pose(you, T0["hook"], arms=(40, 40), legs=(85, 85), lean=12, z=-0.4, interp="CONSTANT")
 pose(you, F("hook", 3.0), arms=(45, 35), legs=(85, 85), lean=18, z=-0.4)
+pose(you, LAST("hook"), arms=(45, 35), legs=(85, 85), lean=18, z=-0.4, interp="CONSTANT")  # stay seated
 shot("hook", ((-2.3, 5.0, 1.5), (1.2, 8.6, 0.8), 26), ((-1.5, 5.7, 1.35), (1.3, 8.6, 0.75), 30), 2.8)
 
 # 2 search: two women with red rods come down the street to the door; the door opens
@@ -878,9 +879,9 @@ key(father, "location", LAST("window"), Vector((*CART_GONE, 0)) + CART_SLOT, "CO
 walk(bellman, T0["window"], LAST("window"), (3.0, 0.3), (16.0, 0.2), arms=(20, 60))
 key(door, "rotation_euler", T0["window"], Euler((0, 0, 0)), "CONSTANT")
 place(watchman, T0["window"], (2.6, 3.1), math.radians(200))
-place(you, T0["window"], (0.55, 4.75), math.pi)
+place(you, T0["window"], (0.75, 4.8), math.pi)
 pose(you, T0["window"], arms=(8, 30), lean=4, interp="CONSTANT")
-shot("window", ((1.25, 5.9, 1.55), (1.0, 0.0, 1.25), 28), ((1.2, 5.5, 1.55), (1.6, 0.0, 1.2), 30), 2.2)
+shot("window", ((1.7, 6.6, 1.65), (-0.2, 0.9, 1.0), 26), ((1.6, 6.3, 1.65), (4.5, 0.9, 1.0), 28), 2.2)
 
 # 9 pit: the churchyard is full; he is lowered into the pit, six feet deep, seen in cross-section
 tod(T0["pit"], "night")
@@ -889,7 +890,8 @@ add("cylinder", WOOD, (0, 0, 0.6), (0.025, 0.025, 0.6), parent=torch2, vertices=
 t2f = add("cone", FLAME, (0, 0, 1.3), (1, 1, 1), parent=torch2, vertices=12, radius1=0.07, radius2=0, depth=0.25)
 t2f["s0"] = tuple(t2f.scale)
 t2l = light("POINT", (0, 0, 1.35), 120, (1, 0.6, 0.28), 0.12, torch2)
-pit_lamp = light("POINT", (34.3, -5.2, -1.2), 30, (1, 0.7, 0.4), 0.1)
+pit_lamp = light("POINT", (34.3, -5.2, -1.2), 45, (1, 0.7, 0.4), 0.1)
+light("POINT", (34.5, -7.5, -1.0), 60, (1, 0.72, 0.45), 0.5)  # torchlight on the cut face
 for i, m in enumerate(rope_men):
     place(m, T0["pit"], m["root"].location.xy[:], math.radians(-90 if i == 0 else 90))
     pose(m, T0["pit"], arms=(55, 55), lean=20, interp="CONSTANT")
@@ -906,7 +908,7 @@ for f, z in ((T0["pit"], z0), (F("pit", 0.6), z0), (F("pit", 4.6), z1)):
         key(r, "location", f, Vector((34.5 + sx, -4.5, (top + z) / 2)), "BEZIER")
         key(r, "scale", f, Vector((r["s0"][0], r["s0"][1], max((top - z) / 2, 0.01))), "BEZIER")
 key(father, "location", F("pit", 4.6) + 1, Vector((34.5, -4.5, z1)), "CONSTANT")
-shot("pit", ((34.5, -15.5, 0.6), (34.5, -4.5, -0.5), 30), ((34.5, -14.0, 0.3), (34.5, -4.5, -0.7), 32), 6.5)
+shot("pit", ((34.5, -12.6, 0.2), (34.5, -4.5, -0.45), 34), ((34.5, -11.6, 0.0), (34.5, -4.5, -0.6), 36), 6.5)
 
 # 10 air: morning inside; bedding and clothes hung by the fire, herbs smoking in a bowl
 tod(T0["air"], "day")
@@ -928,6 +930,7 @@ place(you, T0["air"], (-1.0, 7.9), math.radians(90))
 pose(you, T0["air"], arms=(10, 50), lean=5, interp="CONSTANT")
 pose(you, F("air", 2.0), arms=(10, 70), lean=8)
 pose(you, F("air", 4.0), arms=(10, 45), lean=5)
+pose(you, LAST("air"), arms=(10, 45), lean=5, interp="CONSTANT")
 shot("air", ((2.5, 5.0, 1.75), (-1.9, 7.5, 1.2), 22), ((2.3, 5.4, 1.65), (-1.9, 7.9, 1.2), 24), 3.5)
 
 # 11 open: four weeks later, a bright morning; the watchman leaves, the cross comes off, the door opens
