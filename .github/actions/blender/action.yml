@@ -1,0 +1,21 @@
+name: Set up Blender and the free animal packs
+description: Installs Blender 4.2 LTS into ./blender and unpacks the CC0 Quaternius animal packs into ./packs
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null
+        f=blender-4.2.0-linux-x64.tar.xz
+        for u in "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/$f" "https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.2/$f" "https://download.blender.org/release/Blender4.2/$f"; do
+          curl -fsSL -A "Mozilla/5.0" -o $f "$u" && xz -t $f && break || echo "mirror failed: $u"
+        done
+        tar -xJf $f && mv blender-4.2.0-linux-x64 blender && rm $f
+        # Quaternius animal packs, CC0 1.0 (public domain): https://opengameart.org/users/quaternius
+        mkdir -p packs && cd packs
+        for z in "Farm%20Animals%20by%20%40Quaternius.zip" "Animal%20Pack%20Vol.2%20by%20%40Quaternius.zip" "Animals%20Pack%20by%20Quaternius.zip"; do
+          curl -fsSL -A "Mozilla/5.0" -o pack.zip "https://opengameart.org/sites/default/files/$z" && unzip -q -o pack.zip && rm pack.zip
+        done
+        # Husky and Wolf (Quaternius, CC0) live in the repo: poly.pizza refuses cloud runners, the Drive copy hits quota
+        cp -r ../studio/blender/animals uaa
+        find . -name "*.blend" -o -name "*.glb" | head -30

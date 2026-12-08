@@ -1,0 +1,16 @@
+# Builds a scene without rendering and prints its PROBE lines (positions, sizes, speeds) for debugging.
+name: blender-probe
+# Runs when its own file or studio/blender/probe.txt (the script to probe) is pushed.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/blender-probe.yml, studio/blender/probe.txt]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/blender
+      - run: |
+          script=$(head -n1 studio/blender/probe.txt)
+          ./blender/blender -b -P "$script" -- --probe 1 2>&1 | grep -E "PROBE|Traceback|rror" | head -80

@@ -1,0 +1,83 @@
+# Renders the Blender scene named in studio/blender/job.json on GitHub's free runners (Cycles on CPU).
+# "full": false -> a few preview stills (one machine, low samples). true -> every frame, split over "machines"
+# runners side by side, joined into <name>-clean.mp4 (no labels; the studio adds those, voice and music).
+name: blender-render
+on:
+  push:
+    branches: [main]
+    paths: [studio/blender/job.json]
+  workflow_dispatch:
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ranges: ${{ steps.p.outputs.ranges }}
+      job: ${{ steps.p.outputs.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          j = json.load(open("studio/blender/job.json"))
+          if j.get("full"):
+              n, end = j["machines"], j["end"]
+              step = -(-end // n)
+              ranges = [f"{s}-{min(s + step - 1, end)}" for s in range(1, end + 1, step)]
+          else:
+              ranges = ["preview"]
+          print("ranges=" + json.dumps(ranges))
+          print("job=" + json.dumps(j))
+          EOF
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ${{ fromJSON(needs.plan.outputs.ranges) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/blender
+      - name: Render
+        env:
+          JOB: ${{ needs.plan.outputs.job }}
+        run: |
+          script=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['script'])")
+          samples=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['samples'])")
+          res=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['res'])")
+          r="${{ matrix.range }}"
+          run() { ./blender/blender -b -P "$script" -- --out renders --start $1 --end $2 --samples $3 --res $res 2>&1 | grep -E "Fra:.*Rendering|Traceback|Error|rror:" | tail -15; }
+          if [ "$r" = preview ]; then
+            for f in $(echo "$JOB" | python3 -c "import json,sys;print(' '.join(map(str,json.load(sys.stdin)['preview_frames'])))"); do run $f $f 8; done
+          else
+            run ${r%-*} ${r#*-} $samples
+          fi
+          ls renders | wc -l
+          test -n "$(ls renders)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.range }}
+          path: renders/
+
+  assemble:
+    needs: [plan, render]
+    if: fromJSON(needs.plan.outputs.job).full
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: renders
+      - run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          ffmpeg -v error -y -framerate 24 -i renders/f_%04d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p clean.mp4
+          ls -la clean.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: clean.mp4
