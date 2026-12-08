@@ -22,9 +22,9 @@ jobs:
           import json
           j = json.load(open("studio/blender/job.json"))
           if j.get("full"):
-              n, end = j["machines"], j["end"]
-              step = -(-end // n)
-              ranges = [f"{s}-{min(s + step - 1, end)}" for s in range(1, end + 1, step)]
+              n, start, end = j["machines"], j.get("start", 1), j["end"]  # "start" re-renders part of a film
+              step = -(-(end - start + 1) // n)
+              ranges = [f"{s}-{min(s + step - 1, end)}" for s in range(start, end + 1, step)]
           else:  # preview stills, four per runner
               fr = j["preview_frames"]
               ranges = ["p" + "_".join(map(str, fr[i:i + 4])) for i in range(0, len(fr), 4)]

@@ -881,7 +881,7 @@ key(door, "rotation_euler", T0["window"], Euler((0, 0, 0)), "CONSTANT")
 place(watchman, T0["window"], (2.6, 3.1), math.radians(200))
 place(you, T0["window"], (0.75, 4.8), math.pi)
 pose(you, T0["window"], arms=(8, 30), lean=4, interp="CONSTANT")
-shot("window", ((1.7, 6.6, 1.65), (-0.2, 0.9, 1.0), 26), ((1.6, 6.3, 1.65), (4.5, 0.9, 1.0), 28), 2.2)
+shot("window", ((1.3, 5.45, 1.6), (-0.2, 0.9, 1.1), 24), ((1.3, 5.3, 1.6), (4.5, 0.9, 1.1), 25), 2.2)
 
 # 9 pit: the churchyard is full; he is lowered into the pit, six feet deep, seen in cross-section
 tod(T0["pit"], "night")

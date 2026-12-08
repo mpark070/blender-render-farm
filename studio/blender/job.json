@@ -1,1 +1,1 @@
-{"script": "studio/blender/plague.py", "name": "plague", "preview_frames": [255, 1342, 1400, 1470, 1520, 1590, 1655, 1700], "full": false, "end": 2213, "machines": 40, "samples": 16, "res": 1080, "fps": 30}
+{"script": "studio/blender/plague.py", "name": "plague", "preview_frames": [255, 1342, 1400, 1470, 1520, 1590, 1655, 1700], "full": true, "end": 2213, "machines": 40, "samples": 12, "res": 1080, "fps": 30}
