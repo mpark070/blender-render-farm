@@ -174,7 +174,7 @@ boolean(north, pit_cut)
 for x0, x1, y0, y1 in ((-400, -60, -400, 400), (60, 400, -400, 400), (-60, 60, -400, -60), (-60, 60, 120, 400)):
     span(SAND, x0, x1, y0, y1, -0.3, 0.0, bevel=0)
 span(mat("table", (0.24, 0.16, 0.11)), -60, 60, -60, 120, -8.6, -8.0, bevel=0)  # the diorama's table, seen in cutaways
-pit_lid = add("cylinder", SAND, (PC.x, PC.y, -0.03), (PIT_R + 0.05, PIT_R + 0.05, 0.03), vertices=96)
+pit_lid = add("cylinder", SAND, (PC.x, PC.y, -0.028), (PIT_R + 0.4, PIT_R + 0.4, 0.03), vertices=96)  # overlaps the rim: no seam
 
 # Dunes, mountains, palms and a distant village for scale
 for i in range(26):
@@ -450,7 +450,7 @@ show(puddle, 1, (0.006, 0.006, 1))
 show(puddle, F("hook", 0.8), (0.006, 0.006, 1), "BEZIER")
 show(puddle, F("hook", 3.6), 1)
 pose(you, F("hook", 3.6), arms=(5, 60), lean=8)
-cam.shot("hook", ((0.35, -21.8, 1.4), (-0.22, -20.55, 1.08), 50), ((7, -36, 6), (0, -20, 1.6), 24), 4.0)
+cam.shot("hook", ((0.6, -22.4, 1.5), (-0.15, -20.5, 1.2), 50), ((7, -36, 6), (0, -20, 1.6), 24), 4.0)
 
 # 2 wall: a tall mud wall goes up course by course, east to west; its shadow falls on the ground behind it
 sky(T0["wall"], "winter")
@@ -489,7 +489,7 @@ key(channel, "scale", F("water", 0.3), Vector((0.001, 1, 1)), "BEZIER")
 key(channel, "scale", F("water", 2.2), Vector((1, 1, 1)), "CONSTANT")
 key(water, "location", F("water", 1.8), W0, "BEZIER")
 key(water, "location", F("water", -0.5), W0 + Vector((0, 0, 0.47)), "CONSTANT")
-cam.shot("water", ((-19, 7, 5), (-120, 2.5, 2), 26), ((-27, 10, 6.5), (-8, 2.5, -0.2), 24), 12)  # north of the wall
+cam.move(T0["water"], F("water", 3.0), ((-19, 7, 5), (-120, 2.5, 2), 26), ((-27, 10, 6.5), (-8, 2.5, -0.2), 24), 12)  # north of the wall; on the pool before it fills
 
 # 5 freeze: the clear sky draws the heat out of the water; by morning it is ice
 for i, o in enumerate(heat):
@@ -503,7 +503,7 @@ sky(F("freeze", -0.5), "dawn", "CONSTANT")
 freeze(F("freeze", 3.8), 0)
 freeze(F("freeze", 5.9), 1, "CONSTANT")
 place(you, T0["freeze"], (-17.4, 4.0))
-cam.shot("freeze", ((9, 13, 7.5), (-2, 2.5, 0), 24), ((6, 10, 5.5), (-3, 2.5, 0), 24), 12)
+cam.shot("freeze", ((6, 16, 12), (-4, 2.5, 0), 24), ((3, 13, 9), (-5, 2.5, 0), 24), 12)
 
 # 6 cut: before the sun is high, the ice is broken up and hauled into the deep pit
 sky(T0["cut"], "dawn")
