@@ -174,7 +174,7 @@ boolean(north, pit_cut)
 for x0, x1, y0, y1 in ((-400, -60, -400, 400), (60, 400, -400, 400), (-60, 60, -400, -60), (-60, 60, 120, 400)):
     span(SAND, x0, x1, y0, y1, -0.3, 0.0, bevel=0)
 span(mat("table", (0.24, 0.16, 0.11)), -60, 60, -60, 120, -8.6, -8.0, bevel=0)  # the diorama's table, seen in cutaways
-pit_lid = add("cylinder", SAND, (PC.x, PC.y, -0.028), (PIT_R + 0.4, PIT_R + 0.4, 0.03), vertices=96)  # overlaps the rim: no seam
+pit_lid = add("cylinder", EARTH, (PC.x, PC.y, -0.028), (PIT_R + 0.4, PIT_R + 0.4, 0.03), vertices=96)  # overlaps the rim: no seam; EARTH so its ripples match the ground round it
 
 # Dunes, mountains, palms and a distant village for scale
 for i in range(26):
