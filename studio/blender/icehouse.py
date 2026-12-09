@@ -336,7 +336,7 @@ for o in warm + cold + heat:
 # Sarooj ingredients on a reed mat by the dome
 # ---------------------------------------------------------------------------------------------------------------
 MAT_C = Vector((10.6, 11.4, 0))
-span(mat("reed_mat", (0.8, 0.68, 0.42)), MAT_C.x - 1.4, MAT_C.x + 1.4, MAT_C.y - 1.0, MAT_C.y + 1.0, 0, 0.03, bevel=0.01)
+reed_mat = span(mat("reed_mat", (0.8, 0.68, 0.42)), MAT_C.x - 1.4, MAT_C.x + 1.4, MAT_C.y - 1.0, MAT_C.y + 1.0, 0, 0.03, bevel=0.01)
 ingredients = []
 for name, col, (dx, dy) in (("sand", (0.9, 0.76, 0.5), (-0.9, 0.45)), ("clay", (0.6, 0.32, 0.2), (0.0, 0.5)),
                             ("lime", (0.96, 0.96, 0.93), (0.9, 0.45)), ("ash", (0.42, 0.42, 0.42), (-0.9, -0.45))):
@@ -434,6 +434,7 @@ for side in "SN":
     for o in bands[side]:
         hide_r(o, 1)
 hide_r(porch, 1)
+hide_r(reed_mat, 1)
 for v in vents:
     hide_r(v, 1)
 hide_r(door, 1)
@@ -545,6 +546,7 @@ cam.shot("dome", ((23, 5, 6), (0, 16, 4), 24), ((17, 33, 9), (0, 16, 5.5), 24), 
 
 # 8 mortar: sarooj: sand, clay, lime, ash, egg whites and goat hair
 sky(T0["mortar"], "winter")
+hide_r(reed_mat, T0["mortar"], False)  # out of sight until its own shot
 for o, s in zip(ingredients, (2.05, 2.65, 3.1, 3.6, 4.1, 5.15)):  # as each is named
     pop(o, F("mortar", s))
 w = workers[0]
