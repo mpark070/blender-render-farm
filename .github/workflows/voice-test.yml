@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [kokoro, chatterbox-5, chatterbox-8, dia, zonos]
+        engine: [zonos]  # the others ran in run 48944161830; list them again to redo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

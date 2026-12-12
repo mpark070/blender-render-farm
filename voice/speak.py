@@ -29,11 +29,11 @@ elif engine == "dia":
     wav = np.concatenate([m.generate("[S1] " + h, use_torch_compile=False, verbose=False) for h in halves])
     sf.write(out, wav, 44100)
 elif engine == "zonos":  # speaker from the repo's own example clip, emotion weighted to sadness
-    import torchaudio
     from zonos.conditioning import make_cond_dict
     from zonos.model import Zonos
     m = Zonos.from_pretrained("Zyphra/Zonos-v0.1-transformer", device="cpu")
-    w, sr = torchaudio.load("Zonos/assets/exampleaudio.mp3")
+    a, sr = sf.read("Zonos/assets/exampleaudio.mp3", always_2d=True)  # soundfile: torchaudio.load now wants torchcodec
+    w = torch.from_numpy(a.T.astype("float32"))
     spk = m.make_speaker_embedding(w, sr)
     emo = [0.05, 0.6, 0.05, 0.1, 0.05, 0.05, 0.05, 0.05]  # happy, sad, disgust, fear, surprise, anger, other, neutral
     outs = []
