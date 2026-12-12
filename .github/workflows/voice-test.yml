@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - run: pip install -q soundfile numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple && pip install -q git+https://github.com/huggingface/parler-tts.git
+      - run: pip install -q soundfile numpy git+https://github.com/huggingface/parler-tts.git  # its own torch + torchaudio pair: mixing in CPU-index torch broke torchaudio
       - run: python voice/speak.py ${{ matrix.engine }} raw.wav
       - run: bash voice/master.sh raw.wav ${{ matrix.engine }}.mp3
       - uses: actions/upload-artifact@v4
