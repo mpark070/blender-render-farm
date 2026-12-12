@@ -98,7 +98,10 @@ def rig_figure(root_mw, block, robe, skin, turban):
         o.parent, o.parent_type, o.parent_bone = rig, "BONE", "spine.006"
         bpy.context.view_layer.update()
         o.matrix_world = mw
-    # skin the body to the rig
+    # skin the body to the rig: only the bones the body is grown from deform it (face/finger bones make heat weighting fail)
+    used = {n for n, _, _ in BODY} | {"spine.006"}
+    for bn in rig.data.bones:
+        bn.use_deform = bn.name in used
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
     rig.select_set(True)
@@ -123,25 +126,47 @@ def rig_figure(root_mw, block, robe, skin, turban):
     return rig, body
 
 
+def closeup(scn, w):
+    """A camera 2.6 m off the figure's front-right, framing it head to toe."""
+    loc, rot, _ = w.matrix_world.decompose()
+    fwd, right = rot @ Vector((0, 1, 0)), rot @ Vector((1, 0, 0))
+    cd = bpy.data.cameras.new("close")
+    cam = bpy.data.objects.new("close", cd)
+    scn.collection.objects.link(cam)
+    cd.lens, cd.dof.use_dof = 50, False
+    cam.location = loc + fwd * 2.3 + right * 1.3 + Vector((0, 0, 1.25))
+    cam.rotation_euler = (loc + Vector((0, 0, 0.85)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    return cam
+
+
+def still(scn, cam, name):
+    keep = scn.camera, scn.render.filepath
+    scn.camera, scn.render.filepath = cam, os.path.join(clay.OUT, name)
+    bpy.ops.render.render(write_still=True)
+    scn.camera, scn.render.filepath = keep
+
+
 def finish(length):
     scn = bpy.context.scene
     f = clay.START
     scn.frame_set(f)
     w = bpy.data.objects["worker2"]
+    cam = closeup(scn, w)
+    still(scn, cam, "clay_close.png")
     for o in bpy.data.objects:  # hide the clay figure: everything under worker2
         p = o
         while p is not None and p is not w:
             p = p.parent
         if p is w:
             o.hide_render = True
-    block = next(o for o in scn.objects if o.type == "MESH" and o.dimensions.x > 0.69 and o.dimensions.x < 0.71
+    block = next(o for o in scn.objects if o.type == "MESH" and 0.69 < o.dimensions.x < 0.71
                  and abs(o.dimensions.z - 0.22) < 0.01 and o.matrix_world.translation.z > 0.5)
     robe = clay.mat("rig_robe", (0.82, 0.8, 0.74))
     sk = clay.mat("rig_skin", (0.62, 0.42, 0.3), sss=0.3)
     turban = clay.mat("rig_turban", (0.2, 0.26, 0.5))
     rig_figure(w.matrix_world.copy(), block, robe, sk, turban)
-    # freeze the rest of the scene at this frame and render it
-    bpy.ops.render.render(animation=True)
+    still(scn, cam, "rig_close.png")
+    bpy.ops.render.render(animation=True)  # the shot's own camera, as f_<frame>.png
 
 
 clay.finish = finish  # icehouse.py imports finish from clay: it gets this one
