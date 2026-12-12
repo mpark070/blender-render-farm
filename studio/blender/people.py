@@ -211,7 +211,7 @@ def swap(p, kw, parts, hidden):
         floor.use_min_z, floor.min_z, floor.owner_space = True, ankle.z, "WORLD"  # swings them up level with the hips
         floor.use_max_z, floor.max_z = True, ankle.z + 0.15
         _ik(rig, "LowerLeg." + side, goal, rig, "PoleTarget." + side)
-        foot = _empty(f"{name}_foot{side}", leg, (local("Foot." + side) - ankle + Vector((0, 0, ankle.z - clay.HIP))) * k)
+        foot = _empty(f"{name}_foot{side}", goal, (local("Foot." + side) - ankle) * k)  # rides on the (floor-clamped) ankle goal
         rig.pose.bones["Foot." + side].constraints.new("COPY_LOCATION").target = foot
     bpy.context.view_layer.update()
     # pole angles: knees forward when the feet come up, elbows back/out when the hands come in
