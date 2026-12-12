@@ -5,7 +5,7 @@ name: voice-test
 on:
   push:
     branches: [main]
-    paths: [voice/**, .github/workflows/voice-test.yml]
+    paths: [voice/speak.py, voice/passage.txt, .github/workflows/voice-test.yml]
   workflow_dispatch:
 
 jobs:
