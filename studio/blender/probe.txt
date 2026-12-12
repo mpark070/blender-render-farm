@@ -1,2 +1,1 @@
-studio/blender/plague.py
-studio/blender/icehouse.py
+studio/blender/people_probe.py
