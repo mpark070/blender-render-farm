@@ -42,9 +42,9 @@ for lid, text in lines:
         if s >= 0.97:
             break
     sf.write("tmp.wav", best[1], tts.sr)
-    # trim edge silence, speed up without changing pitch
+    # trim edge silence, speed up without changing pitch, compress so the mix can reach -14 LUFS
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "tmp.wav", "-af",
-                    f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tempo}",
+                    f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tempo},acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=6,alimiter=limit=0.9",
                     f"{outdir}/{lid}.wav"], check=True)
     index[text] = f"{lid}.wav"
     report.append(f"{lid} KEPT take {best[2]} score {best[0]:.3f} {sf.info(f'{outdir}/{lid}.wav').duration:.2f}s")
