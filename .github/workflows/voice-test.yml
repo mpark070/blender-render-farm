@@ -1,0 +1,35 @@
+# Reads voice/passage.txt with several free, commercially usable TTS engines on CPU and uploads one clip each.
+name: voice-test
+on:
+  push:
+    branches: [main]
+    paths: [voice/**, .github/workflows/voice-test.yml]
+  workflow_dispatch:
+
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [kokoro, chatterbox-5, chatterbox-8, dia, zonos]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+      - name: install
+        run: |
+          e=${{ matrix.engine }}
+          pip install -q soundfile numpy
+          case $e in
+            kokoro) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q kokoro ;;
+            chatterbox-*) pip install -q chatterbox-tts ;;
+            dia) pip install -q git+https://github.com/nari-labs/dia.git ;;
+            zonos) git clone -q https://github.com/Zyphra/Zonos && pip install -q -e ./Zonos ;;
+          esac
+      - run: python voice/speak.py ${{ matrix.engine }} ${{ matrix.engine }}.wav
+      - run: ffmpeg -loglevel error -i ${{ matrix.engine }}.wav -af loudnorm=I=-16 -b:a 128k ${{ matrix.engine }}.mp3
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.engine }}", path: "${{ matrix.engine }}.mp3"}
