@@ -7,8 +7,9 @@ import torch
 
 engine, out = sys.argv[1], sys.argv[2]
 text = open(sys.argv[3] if len(sys.argv) > 3 else "voice/passage.txt").read().strip()
+flat = " ".join(text.split())  # round-1 engines read it as one paragraph
 torch.manual_seed(7)
-sents = [p for p in text.replace(". ", ".\n").split("\n") if p.strip()]
+sents = [p.strip() for p in text.split("\n") if p.strip()]  # one breath per line, as written in passage.txt
 
 
 def join(parts, sr, gap=0.45):  # documentary pacing: a clear breath between sentences
@@ -54,8 +55,8 @@ elif engine.startswith("parler-"):  # voice designed in words; a named speaker k
     name = engine.split("-")[1].capitalize()
     m = ParlerTTSForConditionalGeneration.from_pretrained("parler-tts/parler-tts-large-v1")
     tok = AutoTokenizer.from_pretrained("parler-tts/parler-tts-large-v1")
-    desc = tok(f"{name}'s voice is deep and low-pitched. He narrates a dark history documentary slowly and gravely, "
-               "with a somber, measured delivery. The recording is very clear and close-sounding, in a quiet room.",
+    desc = tok(f"{name}'s voice is deep and low-pitched. He narrates a dark history documentary slowly, "
+               "with quiet sorrow and gravity, letting each line land. The recording is very clear and close-sounding, in a quiet room.",
                return_tensors="pt").input_ids
     parts = []
     for s in sents:
@@ -65,7 +66,7 @@ elif engine.startswith("parler-"):  # voice designed in words; a named speaker k
 elif engine == "chatterbox-ref":  # Chatterbox cloning ref.wav (a synthetic narrator, no real person's voice)
     from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device="cpu")
-    parts = [m.generate(s, audio_prompt_path="ref.wav", exaggeration=0.45, cfg_weight=0.4).squeeze(0).numpy() for s in sents]
+    parts = [m.generate(s, audio_prompt_path="ref.wav", exaggeration=0.6, cfg_weight=0.35).squeeze(0).numpy() for s in sents]
     sf.write(out, join(parts, m.sr), m.sr)
 elif engine == "turbo":  # Chatterbox Turbo (MIT, Dec 2025) cloning ref.wav
     from chatterbox.tts_turbo import ChatterboxTurboTTS
