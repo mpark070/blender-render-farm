@@ -9,7 +9,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [parler-jon, parler-gary]  # round 1 engines: kokoro chatterbox-5 chatterbox-8 dia zonos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      # Parler's pinned transformers 4.46 spoke gibberish on today's torch: pin the torch of its era (CPU build, matching torchaudio)
+      - run: pip install -q torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu && pip install -q soundfile numpy git+https://github.com/huggingface/parler-tts.git
+      - run: python voice/speak.py ${{ matrix.engine }} raw.wav
+      - run: bash voice/master.sh raw.wav ${{ matrix.engine }}.mp3
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.engine }}", path: "${{ matrix.engine }}.mp3"}
+      - uses: actions/upload-artifact@v4
+        with: {name: "raw-${{ matrix.engine }}", path: raw.wav}
+
   clone:
+    if: github.event_name == 'workflow_dispatch'  # clones need good refs in voice/refs first
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
