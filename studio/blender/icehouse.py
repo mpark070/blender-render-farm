@@ -522,6 +522,7 @@ for i, w in enumerate(workers[:2]):
     dig(w, T0["cut"] + 3 * i, LAST("cut"), 12)
 w = workers[2]
 hide_r(tools[2], T0["cut"])
+place(w, T0["cut"], (1.5, 5.2), yaw_to((1.5, 5.2), (1.5, 10.6)))  # already facing the pit: no spin with the block through the back
 carry_block(w, carried[0], T0["cut"], LAST("cut"), (1.5, 5.2), (1.5, 10.6))
 for k, blk in enumerate(blocks[:6]):  # the first slabs lifted out
     hide_r(blk, F("cut", 0.6 + 0.5 * k))

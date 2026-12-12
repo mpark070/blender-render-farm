@@ -81,7 +81,8 @@ jobs:
         run: |
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           fps=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin).get('fps', 24))")
-          ffmpeg -v error -y -framerate $fps -i renders/f_%04d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p clean.mp4
+          first=$(ls renders | sort | head -1 | tr -dc 0-9)  # a partial re-render starts mid-film
+          ffmpeg -v error -y -framerate $fps -start_number $((10#$first)) -i renders/f_%04d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p clean.mp4
           ls -la clean.mp4
       - uses: actions/upload-artifact@v4
         with:
