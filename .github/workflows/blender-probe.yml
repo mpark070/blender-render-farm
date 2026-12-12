@@ -4,7 +4,7 @@ name: blender-probe
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/blender-probe.yml, studio/blender/probe.txt]
+    paths: [.github/workflows/blender-probe.yml, studio/blender/probe.txt, studio/blender/scenecheck.py]
 jobs:
   probe:
     runs-on: ubuntu-latest
