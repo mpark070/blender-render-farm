@@ -53,7 +53,7 @@ jobs:
           samples=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['samples'])")
           res=$(echo "$JOB" | python3 -c "import json,sys;print(json.load(sys.stdin)['res'])")
           r="${{ matrix.range }}"
-          run() { ./blender/blender -b -P "$script" -- --out renders --start $1 --end $2 --samples $3 --res $res > blender.log 2>&1 || true; grep -E -A14 Traceback blender.log || true; tail -4 blender.log; }
+          run() { ./blender/blender -b -P "$script" -- --out renders --start $1 --end $2 --samples $3 --res $res > blender.log 2>&1 || true; grep -E -A14 Traceback blender.log || true; grep RIGTEST blender.log || true; tail -4 blender.log; }
           if [ "${r:0:1}" = p ]; then
             for f in $(echo "${r:1}" | tr _ ' '); do run $f $f 8; done
           else

@@ -109,7 +109,7 @@ def rig_figure(root_mw, block, robe, skin, turban):
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
     # IK: hands on the block's sides, feet in a mid stride on the ground
     bc = block.matrix_world.translation
-    targets = {"hand.L": bc - right * 0.33 + Vector((0, 0, 0.02)), "hand.R": bc + right * 0.33 + Vector((0, 0, 0.02)),
+    targets = {"hand.L": bc - right * 0.38 + Vector((0, 0, 0.04)), "hand.R": bc + right * 0.38 + Vector((0, 0, 0.04)),
                "foot.L": loc + fwd * 0.2 - right * 0.1 + Vector((0, 0, 0.08)),
                "foot.R": loc - fwd * 0.18 + right * 0.1 + Vector((0, 0, 0.08))}
     chain = {"hand": "forearm", "foot": "shin"}
@@ -123,6 +123,11 @@ def rig_figure(root_mw, block, robe, skin, turban):
     rig.pose.bones["spine.002"].rotation_mode = "XYZ"
     rig.pose.bones["spine.002"].rotation_euler = Euler((math.radians(6), 0, 0))  # lean into the load
     rig.hide_render = True
+    bpy.context.view_layer.update()
+    for bone, p in targets.items():
+        pb = rig.pose.bones[chain[bone.split(".")[0]] + bone[-2:]]
+        print("RIGTEST", bone, "target", tuple(round(c, 2) for c in p), "reached",
+              tuple(round(c, 2) for c in rig.matrix_world @ pb.tail))
     return rig, body
 
 
@@ -133,8 +138,8 @@ def closeup(scn, w):
     cd = bpy.data.cameras.new("close")
     cam = bpy.data.objects.new("close", cd)
     scn.collection.objects.link(cam)
-    cd.lens, cd.dof.use_dof = 50, False
-    cam.location = loc + fwd * 2.3 + right * 1.3 + Vector((0, 0, 1.25))
+    cd.lens, cd.dof.use_dof = 30, False
+    cam.location = loc + fwd * 2.0 + right * 2.2 + Vector((0, 0, 1.3))
     cam.rotation_euler = (loc + Vector((0, 0, 0.85)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     return cam
 
