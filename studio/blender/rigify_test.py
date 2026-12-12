@@ -174,5 +174,6 @@ def finish(length):
     bpy.ops.render.render(animation=True)  # the shot's own camera, as f_<frame>.png
 
 
-clay.finish = finish  # icehouse.py imports finish from clay: it gets this one
-runpy.run_path(os.path.join(HERE, "icehouse.py"), run_name="__main__")
+if __name__ == "__main__":  # glb_test.py imports closeup/still from here
+    clay.finish = finish  # icehouse.py imports finish from clay: it gets this one
+    runpy.run_path(os.path.join(HERE, "icehouse.py"), run_name="__main__")
