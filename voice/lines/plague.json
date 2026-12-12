@@ -1,0 +1,14 @@
+[
+ ["hook", "London. Sixteen sixty-five. Your father died this morning. Of the plague. And now... there are rules."],
+ ["search", "First, you report it. Two women come, the searchers. They look at his body... and name what killed him."],
+ ["door", "Plague. So they shut you in. A red cross on the door, a foot tall... and beneath it: Lord, have mercy upon us."],
+ ["watch", "A watchman stands outside. Day and night. No one gets in. No one gets out."],
+ ["wrap", "You wrap him yourself. In his own bed sheet."],
+ ["dusk", "Then you wait. The plague dead can only be buried before sunrise... or after dark."],
+ ["cart", "A bell, down the street. Bring out your dead. You carry him out."],
+ ["window", "You can't follow. You watch from the window, until the bell fades."],
+ ["pit", "The churchyard is full. So he goes in a pit. By law, at least six feet deep."],
+ ["air", "Back home, you air his bedding with fire and perfume. You can't sell his clothes. That's a crime."],
+ ["open", "Four weeks later, if everyone's still healthy, the cross comes off your door."],
+ ["end", "And that six-foot rule? Some say it's where six feet under comes from."]
+]
