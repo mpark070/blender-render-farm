@@ -85,25 +85,28 @@ def _dress(body, kw, name):
     top = clay.mat(name + "_m_hat", kw.get("hat_color", (0.9, 0.9, 0.86)) if hat else kw.get("hair", (0.24, 0.15, 0.09)))
     old = [m.name.split(".")[0] for m in body.data.materials]
     dom = _dominant_groups(body)
-    body.data.materials.clear()
-    for m in (coat, legs, skin, shoe, eye, top):
-        body.data.materials.append(m)
+    idx = []
     for p in body.data.polygons:
         was = old[p.material_index] if p.material_index < len(old) else ""
         groups = [dom[i] for i in p.vertices]
         g = max(set(groups), key=groups.count)
         if was == "Eyes":
-            p.material_index = 4
+            idx.append(4)
         elif was == "Hair":
-            p.material_index = 5
+            idx.append(5)
         elif g.startswith(HAND) or g.startswith(HEAD):
-            p.material_index = 2
+            idx.append(2)
         elif g.startswith("Foot") or was == "Socks":
-            p.material_index = 3
+            idx.append(3)
         elif g.startswith(LEG) or was == "Pants":
-            p.material_index = 1
+            idx.append(1)
         else:
-            p.material_index = 0
+            idx.append(0)
+    body.data.materials.clear()  # this resets the faces' indices: set them after
+    for m in (coat, legs, skin, shoe, eye, top):
+        body.data.materials.append(m)
+    body.data.polygons.foreach_set("material_index", idx)
+    print("PEOPLE", name, "faces per part", [idx.count(i) for i in range(6)])
     return coat, top
 
 
