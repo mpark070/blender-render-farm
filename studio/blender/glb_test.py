@@ -24,7 +24,9 @@ def glb_figure(root_mw, block):
     new = [o for o in bpy.data.objects if o not in before]
     rig = next(o for o in new if o.type == "ARMATURE")
     body = next(o for o in new if o.type == "MESH")
-    top = next(o for o in new if o.parent is None)
+    top = rig
+    while top.parent:  # the importer also adds a loose bone-shape object: move the rig's own root
+        top = top.parent
     for m in body.data.materials:  # clay-palette materials in place of the pack's flat colours
         col, sss = COLOURS.get(m.name.split(".")[0], ((0.6, 0.6, 0.6), 0))
         body.data.materials[body.data.materials.find(m.name)] = clay.mat("glb_" + m.name, col, sss=sss)
@@ -41,17 +43,17 @@ def glb_figure(root_mw, block):
     loc, rot, _ = root_mw.decompose()
     top.matrix_world = Matrix.Translation(loc) @ rot.to_matrix().to_4x4() @ turn @ Matrix.Scale(1.75 / h, 4) @ top.matrix_world
     # walk cycle, mid-stride, then IK the forearms onto the block's sides
-    print("RIGTEST glb actions", [a.name for a in bpy.data.actions])
     act = next(a for a in bpy.data.actions if "Walk" in a.name and "Run" not in a.name)
     rig.animation_data_create()
     rig.animation_data.action = act
     fwd, right = rot @ Vector((0, 1, 0)), rot @ Vector((1, 0, 0))
     bc = block.matrix_world.translation
+    bpy.context.view_layer.update()  # hands at their placed, walking position before choosing sides
     for side in "LR":  # each hand takes the block side nearer it (the pack may mirror L/R)
         t = bpy.data.objects.new("ik_" + side, None)
         bpy.context.scene.collection.objects.link(t)
         hand = rig.matrix_world @ rig.pose.bones["Palm." + side].head
-        t.location = min((bc + right * 0.38, bc - right * 0.38), key=lambda p: (p - hand).length) + Vector((0, 0, 0.04))
+        t.location = bc + right * (0.38 if (hand - loc).dot(right) > 0 else -0.38) + Vector((0, 0, 0.04))
         c = rig.pose.bones["LowerArm." + side].constraints.new("IK")
         c.target, c.chain_count = t, 2
     bpy.context.view_layer.update()
