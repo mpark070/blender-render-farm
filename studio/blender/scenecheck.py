@@ -1,9 +1,9 @@
 """Geometry checks on a built scene, without rendering: run in probe mode before any render is spent.
 
 For each shot, at its first, middle and last frame, it reports:
-  float   a person or prop hangs above whatever is under it
+  float   a person hangs above what is under it, or a prop in view touches nothing at all
   clip    a person's body passes through a solid object (not the floor under its feet, not what it carries)
-  frame   a person the camera sees is cut by the frame edge, or too small to read
+  frame   a person whose head is cut by the top of the frame, who is half out at the side, or too small to read
   new     meshes that come into the camera's view in this shot (a review list: this is how a stray prop is spotted)
 People are found by structure: an empty with a child named <name>_body (clay.person and plague.person both do this).
 Prints lines that start with "PROBE check" and writes the same data to scenecheck.json.
@@ -92,8 +92,8 @@ def check(shots, out="scenecheck.json"):
                     found["float"].append(f"f{f} {p.name} {lo.z - hit:.2f} m above {_name(hit, scn, dg, mid, lo, parts)}")
                 body = [_bvh(o) for o in parts]
                 for o in vis:
-                    if owner[o] is not None or not _overlap(box[o], (lo, hi)) or box[o][1].z < lo.z + 0.12:
-                        continue  # other people (their own check), no contact, or the floor under the feet
+                    if owner[o] is not None or not _overlap(box[o], (lo, hi)) or box[o][1].z < lo.z + 0.5 * (hi.z - lo.z):
+                        continue  # other people (their own check), no contact, or floor/seat/bed below the hips
                     if box[o][0].z > hi.z - 0.02 and box[o][1].z - box[o][0].z < 0.1:
                         continue
                     t = _bvh(o)
@@ -106,11 +106,12 @@ def check(shots, out="scenecheck.json"):
                         ins = [0 <= v.x <= 1 and 0 <= v.y <= 1 for v in pts]
                         if any(ins):
                             h = max(v.y for v in pts) - min(v.y for v in pts)
-                            if not all(ins):
-                                ys = [v.y for v in pts]
-                                cut = "top" if max(ys) > 1 else "bottom" if min(ys) < 0 else "side"
-                                found["frame"].append(f"f{f} {p.name} cut at the {cut}")
-                            elif h < TINY:
+                            cx = (max(v.x for v in pts) + min(v.x for v in pts)) / 2
+                            if max(v.y for v in pts) > 1 and h < 1.4:
+                                found["frame"].append(f"f{f} {p.name} head cut by the top of the frame")
+                            elif not all(ins) and 0.05 < cx < 0.95 and (min(v.x for v in pts) < 0 or max(v.x for v in pts) > 1):
+                                found["frame"].append(f"f{f} {p.name} half out of the side of the frame")
+                            if all(ins) and h < TINY:
                                 found["frame"].append(f"f{f} {p.name} only {h:.0%} of frame height")
             # --- props hanging in the air (only what the camera sees, so the list stays short)
             for o in vis:
@@ -119,10 +120,8 @@ def check(shots, out="scenecheck.json"):
                 lo, hi = box[o]
                 if lo.z < 0.05 or not _in_view(scn, o):
                     continue
-                mid = (lo + hi) / 2
-                hit = _down(scn, dg, Vector((mid.x, mid.y, lo.z - 0.001)), {o})
-                if hit is None or lo.z - hit > FLOAT_GAP:
-                    found["float"].append(f"f{f} {o.name} {'with nothing under it' if hit is None else f'{lo.z - hit:.2f} m up'}")
+                if not any(q is not o and _overlap(box[q], box[o], pad=0.02) for q in vis):
+                    found["float"].append(f"f{f} {o.name} touches nothing, {lo.z:.2f} m up")  # wall-hung things touch the wall
             # --- review list: meshes first seen by the camera in this shot
             for o in vis:
                 if o.name not in seen and _in_view(scn, o):
