@@ -85,19 +85,22 @@ def _dress(body, kw, name):
     top = clay.mat(name + "_m_hat", kw.get("hat_color", (0.9, 0.9, 0.86)) if hat else kw.get("hair", (0.24, 0.15, 0.09)))
     old = [m.name.split(".")[0] for m in body.data.materials]
     dom = _dominant_groups(body)
+    zs = [(body.matrix_world @ v.co).z for v in body.data.vertices]
+    z0, z1 = min(zs), max(zs)
     idx = []
     for p in body.data.polygons:
         was = old[p.material_index] if p.material_index < len(old) else ""
         groups = [dom[i] for i in p.vertices]
         g = max(set(groups), key=groups.count)
-        if was == "Eyes":
+        h = (sum(zs[i] for i in p.vertices) / len(p.vertices) - z0) / (z1 - z0)  # 0 at the soles, 1 at the crown
+        if h < 0.06:  # the pack's black "Eyes" material is on the shoes too: go by height
+            idx.append(3)
+        elif was == "Eyes" and h > 0.8:
             idx.append(4)
         elif was == "Hair":
             idx.append(5)
         elif g.startswith(HAND) or g.startswith(HEAD):
             idx.append(2)
-        elif g.startswith("Foot") or was == "Socks":
-            idx.append(3)
         elif g.startswith(LEG) or was == "Pants":
             idx.append(1)
         else:

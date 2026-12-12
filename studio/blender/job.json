@@ -1,1 +1,1 @@
-{"script": "studio/blender/icehouse_people.py", "name": "icehouse-people", "full": false, "preview_frames": [1383, 2048, 994, 457], "end": 2191, "machines": 1, "samples": 20, "res": 540, "fps": 30}
+{"script": "studio/blender/icehouse_people.py", "name": "icehouse-people", "full": false, "preview_frames": [1383, 2048], "end": 2191, "machines": 1, "samples": 20, "res": 540, "fps": 30}
