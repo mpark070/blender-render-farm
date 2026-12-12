@@ -409,6 +409,7 @@ def dig(p, f0, f1, period=16):
 def carry_block(p, blk, f0, f1, a, b):
     """p walks from a to b holding an ice block in front, both arms forward."""
     walk(p, f0, f1, a, b, arms=(60, 60))
+    p["carry"] = (blk, f0, f1)  # people.py holds the block by its sides
     y = yaw_to(a, b)
     off = Vector((0, 0.42, 0.95))
     off.rotate(Euler((0, 0, y)))
