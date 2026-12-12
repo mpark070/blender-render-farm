@@ -8,6 +8,13 @@ import torch
 engine, out = sys.argv[1], sys.argv[2]
 text = open(sys.argv[3] if len(sys.argv) > 3 else "voice/passage.txt").read().strip()
 torch.manual_seed(7)
+sents = [p for p in text.replace(". ", ".\n").split("\n") if p.strip()]
+
+
+def join(parts, sr, gap=0.45):  # documentary pacing: a clear breath between sentences
+    g = np.zeros(int(sr * gap), dtype="float32")
+    return np.concatenate([np.concatenate([np.asarray(p, dtype="float32"), g]) for p in parts])
+
 
 if engine.startswith("kokoro"):  # the current voice: Kokoro bm_george (as the plague short uses)
     from kokoro import KPipeline
@@ -41,6 +48,41 @@ elif engine == "zonos":  # speaker from the repo's own example clip, emotion wei
         c = m.prepare_conditioning(make_cond_dict(text=s, speaker=spk, language="en-us", emotion=emo))
         outs.append(m.autoencoder.decode(m.generate(c)).cpu()[0, 0].numpy())
     sf.write(out, np.concatenate(outs), m.autoencoder.sampling_rate)
+elif engine.startswith("parler-"):  # voice designed in words; a named speaker keeps it steady across sentences
+    from parler_tts import ParlerTTSForConditionalGeneration
+    from transformers import AutoTokenizer
+    name = engine.split("-")[1].capitalize()
+    m = ParlerTTSForConditionalGeneration.from_pretrained("parler-tts/parler-tts-large-v1")
+    tok = AutoTokenizer.from_pretrained("parler-tts/parler-tts-large-v1")
+    desc = tok(f"{name}'s voice is deep and low-pitched. He narrates a dark history documentary slowly and gravely, "
+               "with a somber, measured delivery. The recording is very clear and close-sounding, in a quiet room.",
+               return_tensors="pt").input_ids
+    parts = []
+    for s in sents:
+        torch.manual_seed(7)
+        parts.append(m.generate(input_ids=desc, prompt_input_ids=tok(s, return_tensors="pt").input_ids).cpu().numpy().squeeze())
+    sf.write(out, join(parts, m.config.sampling_rate), m.config.sampling_rate)
+elif engine == "chatterbox-ref":  # Chatterbox cloning ref.wav (a synthetic narrator, no real person's voice)
+    from chatterbox.tts import ChatterboxTTS
+    m = ChatterboxTTS.from_pretrained(device="cpu")
+    parts = [m.generate(s, audio_prompt_path="ref.wav", exaggeration=0.45, cfg_weight=0.4).squeeze(0).numpy() for s in sents]
+    sf.write(out, join(parts, m.sr), m.sr)
+elif engine == "turbo":  # Chatterbox Turbo (MIT, Dec 2025) cloning ref.wav
+    from chatterbox.tts_turbo import ChatterboxTurboTTS
+    m = ChatterboxTurboTTS.from_pretrained(device="cpu")
+    parts = [m.generate(s, audio_prompt_path="ref.wav", temperature=0.7).squeeze(0).numpy() for s in sents]
+    sf.write(out, join(parts, m.sr), m.sr)
+elif engine == "oute":  # OuteTTS 1.0 0.6B (Apache-2.0) cloning ref.wav
+    import outetts
+    i = outetts.Interface(config=outetts.ModelConfig.auto_config(
+        model=outetts.Models.VERSION_1_0_SIZE_0_6B, backend=outetts.Backend.HF))
+    spk = i.create_speaker("ref.wav")
+    parts = []
+    for n, s in enumerate(sents):
+        i.generate(config=outetts.GenerationConfig(text=s, speaker=spk, sampler_config=outetts.SamplerConfig(temperature=0.4))).save(f"o{n}.wav")
+        a, sr = sf.read(f"o{n}.wav", dtype="float32")
+        parts.append(a)
+    sf.write(out, join(parts, sr), sr)
 else:
     sys.exit("unknown engine " + engine)
 print("VOICE", engine, round(sf.info(out).duration, 1), "s")
