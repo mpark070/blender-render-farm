@@ -12,5 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/blender
       - run: |
-          script=$(head -n1 studio/blender/probe.txt)
-          ./blender/blender -b -P "$script" -- --probe 1 2>&1 | grep -E -A14 "PROBE|Traceback" | head -150
+          for script in $(cat studio/blender/probe.txt); do
+            echo "=== $script"
+            ./blender/blender -b -P "$script" -- --probe 1 2>&1 | grep -E -A14 "PROBE|Traceback" | head -400
+            mv scenecheck.json "scenecheck-$(basename $script .py).json" 2>/dev/null || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenecheck
+          path: scenecheck-*.json
+          if-no-files-found: ignore

@@ -404,5 +404,7 @@ def finish(length):
         for name in T0:
             print("PROBE", name, T0[name], LAST(name))
         print("PROBE length", length, "objects", len(scn.objects))
+        import scenecheck
+        scenecheck.check([(k, T0[k], LAST(k)) for k in T0])
     else:
         bpy.ops.render.render(animation=True)

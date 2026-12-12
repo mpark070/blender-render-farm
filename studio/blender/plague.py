@@ -971,5 +971,9 @@ if opt.get("probe"):
     for name in T0:
         print("PROBE", name, T0[name], LAST(name))
     print("PROBE length", LENGTH, "objects", len(scn.objects))
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import scenecheck
+    scenecheck.check([(k, T0[k], LAST(k)) for k in T0])
 else:
     bpy.ops.render.render(animation=True)
