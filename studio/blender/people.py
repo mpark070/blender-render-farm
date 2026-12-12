@@ -78,7 +78,7 @@ def _dress(body, kw, name):
     """Recolour by body part: the pack's T-shirt and shorts become a long-sleeved coat and trousers."""
     hat = kw.get("hat")
     coat = clay.mat(name + "_m_coat", kw["coat"])
-    legs = clay.mat(name + "_m_legs", kw.get("legs", (0.22, 0.17, 0.12)))
+    legs = clay.mat(name + "_m_legs", tuple(c * 0.8 for c in kw.get("skirt") or kw["coat"]))  # trousers a shade darker than the robe
     skin = clay.mat(name + "_m_skin", kw.get("skin", (0.86, 0.62, 0.5)), sss=0.3)
     shoe = clay.mat("shoe", (0.1, 0.08, 0.07))
     eye = clay.mat("eye", (0.02, 0.02, 0.02), rough=0.25, bump=0)
@@ -204,6 +204,9 @@ def swap(p, kw, parts, hidden):
         k = 1 / max(abs(leg.scale.x), 1e-6)
         ankle = local("LowerLeg." + side, "tail")
         goal = _empty(f"{name}_ankle{side}", leg, (0, 0, (ankle.z - clay.HIP) * k))
+        floor = goal.constraints.new("LIMIT_LOCATION")  # feet on the ground: a step lifts them a little, the clay squat
+        floor.use_min_z, floor.min_z, floor.owner_space = True, ankle.z, "WORLD"  # swings them up level with the hips
+        floor.use_max_z, floor.max_z = True, ankle.z + 0.15
         _ik(rig, "LowerLeg." + side, goal, rig, "PoleTarget." + side)
         foot = _empty(f"{name}_foot{side}", leg, (local("Foot." + side) - ankle + Vector((0, 0, ankle.z - clay.HIP))) * k)
         rig.pose.bones["Foot." + side].constraints.new("COPY_LOCATION").target = foot
