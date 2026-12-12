@@ -41,7 +41,8 @@ def glb_figure(root_mw, block):
     loc, rot, _ = root_mw.decompose()
     top.matrix_world = Matrix.Translation(loc) @ rot.to_matrix().to_4x4() @ turn @ Matrix.Scale(1.75 / h, 4) @ top.matrix_world
     # walk cycle, mid-stride, then IK the forearms onto the block's sides
-    act = next(a for a in bpy.data.actions if a.name.endswith("Man_Walk"))
+    print("RIGTEST glb actions", [a.name for a in bpy.data.actions])
+    act = next(a for a in bpy.data.actions if "Walk" in a.name and "Run" not in a.name)
     rig.animation_data_create()
     rig.animation_data.action = act
     fwd, right = rot @ Vector((0, 1, 0)), rot @ Vector((1, 0, 0))
