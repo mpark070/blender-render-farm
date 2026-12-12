@@ -46,10 +46,18 @@ def _overlap(a, b, pad=0.0):
     return all(a[0][i] - pad < b[1][i] and b[0][i] - pad < a[1][i] for i in range(3))
 
 
-def _bvh(o):
-    m = o.matrix_world
-    me = o.data
-    return BVHTree.FromPolygons([m @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons])
+_cache = {}
+
+
+def _bvh(o, dg):
+    """World-space BVH of the evaluated mesh (modifiers such as booleans applied), cached for the current frame."""
+    if o not in _cache:
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        m = o.matrix_world
+        _cache[o] = BVHTree.FromPolygons([m @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons])
+        ev.to_mesh_clear()
+    return _cache[o]
 
 
 def _root_of(o, roots):
@@ -77,6 +85,7 @@ def check(shots, out="scenecheck.json"):
         for f in sorted({f0, (f0 + f1) // 2, f1}):
             scn.frame_set(f)
             dg = bpy.context.evaluated_depsgraph_get()
+            _cache.clear()
             vis = [o for o in _meshes() if _visible(o)]
             box = {o: _box(o) for o in vis}
             # --- people: support, clipping, framing
@@ -87,16 +96,16 @@ def check(shots, out="scenecheck.json"):
                 lo = Vector([min(box[o][0][i] for o in parts) for i in range(3)])
                 hi = Vector([max(box[o][1][i] for o in parts) for i in range(3)])
                 mid = (lo + hi) / 2
-                hit = _down(scn, dg, Vector((mid.x, mid.y, lo.z + 0.3)), set(parts))
+                hit, under = _down(vis, box, dg, Vector((mid.x, mid.y, lo.z + 0.3)), owner)
                 if hit is not None and lo.z - hit > FLOAT_GAP:
-                    found["float"].append(f"f{f} {p.name} {lo.z - hit:.2f} m above {_name(hit, scn, dg, mid, lo, parts)}")
-                body = [_bvh(o) for o in parts]
+                    found["float"].append(f"f{f} {p.name} {lo.z - hit:.2f} m above {under}")
+                body = [_bvh(o, dg) for o in parts]
                 for o in vis:
                     if owner[o] is not None or not _overlap(box[o], (lo, hi)) or box[o][1].z < lo.z + 0.5 * (hi.z - lo.z):
                         continue  # other people (their own check), no contact, or floor/seat/bed below the hips
                     if box[o][0].z > hi.z - 0.02 and box[o][1].z - box[o][0].z < 0.1:
                         continue
-                    t = _bvh(o)
+                    t = _bvh(o, dg)
                     if any(b.overlap(t) for b in body):
                         found["clip"].append(f"f{f} {p.name} through {o.name}")
                 cam = scn.camera
@@ -141,24 +150,17 @@ def check(shots, out="scenecheck.json"):
     return report
 
 
-def _down(scn, dg, origin, skip):
-    """Height of the first surface below origin, ignoring the objects in skip."""
-    o = origin.copy()
-    for _ in range(8):
-        ok, loc, _n, _i, obj, _m = scn.ray_cast(dg, o, Vector((0, 0, -1)))
-        if not ok:
-            return None
-        if obj.original not in skip and _visible(obj.original):
-            return loc.z
-        o = loc - Vector((0, 0, 0.001))
-    return None
-
-
-def _name(z, scn, dg, mid, lo, parts):
-    ok, _l, _n, _i, obj, _m = scn.ray_cast(dg, Vector((mid.x, mid.y, lo.z + 0.3)), Vector((0, 0, -1)))
-    while ok and obj.original in parts:
-        ok, _l, _n, _i, obj, _m = scn.ray_cast(dg, _l - Vector((0, 0, 0.001)), Vector((0, 0, -1)))
-    return obj.name if ok else "nothing"
+def _down(vis, box, dg, origin, owner):
+    """Highest surface below origin among visible non-person meshes: (height, name), or (None, None)."""
+    best, name = None, None
+    for o in vis:
+        lo, hi = box[o]
+        if owner[o] is not None or lo.z > origin.z or not (lo.x <= origin.x <= hi.x and lo.y <= origin.y <= hi.y):
+            continue
+        loc = _bvh(o, dg).ray_cast(origin, Vector((0, 0, -1)))[0]
+        if loc is not None and (best is None or loc.z > best):
+            best, name = loc.z, o.name
+    return best, name
 
 
 def _in_view(scn, o):
