@@ -58,6 +58,14 @@ def _import():
     for o in new:  # loose helpers the importer adds (bone shapes): out of the render
         if o.type == "MESH" and o is not body:
             o.hide_render = True
+    # the pack's limb bones are stubs (knee and ankle at one point): run each to the next joint so IK aims the right end
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = rig.data.edit_bones
+    for s in "LR":
+        for bone, nxt in (("UpperLeg", "LowerLeg"), ("LowerLeg", "Foot"), ("UpperArm", "LowerArm"), ("LowerArm", "Palm")):
+            eb[f"{bone}.{s}"].tail = eb[f"{nxt}.{s}"].head
+    bpy.ops.object.mode_set(mode="OBJECT")
     if rig.animation_data:
         rig.animation_data.action = None  # rest pose: the IK and the clay keys drive him
     for pb in rig.pose.bones:
