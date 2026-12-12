@@ -7,7 +7,6 @@ import torch
 
 engine, out = sys.argv[1], sys.argv[2]
 text = open(sys.argv[3] if len(sys.argv) > 3 else "voice/passage.txt").read().strip()
-flat = " ".join(text.split())  # round-1 engines read it as one paragraph
 torch.manual_seed(7)
 sents = [p.strip() for p in text.split("\n") if p.strip()]  # one breath per line, as written in passage.txt
 
@@ -63,7 +62,7 @@ elif engine.startswith("parler-"):  # voice designed in words; a named speaker k
         torch.manual_seed(7)
         parts.append(m.generate(input_ids=desc, prompt_input_ids=tok(s, return_tensors="pt").input_ids).cpu().numpy().squeeze())
     sf.write(out, join(parts, m.config.sampling_rate), m.config.sampling_rate)
-elif engine == "chatterbox-ref":  # Chatterbox cloning ref.wav (a synthetic narrator, no real person's voice)
+elif engine == "cbref":  # Chatterbox cloning ref.wav (a synthetic narrator, no real person's voice)
     from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device="cpu")
     parts = [m.generate(s, audio_prompt_path="ref.wav", exaggeration=0.6, cfg_weight=0.35).squeeze(0).numpy() for s in sents]

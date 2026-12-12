@@ -1,5 +1,5 @@
 # Reads voice/passage.txt with free, commercially usable TTS engines on CPU and uploads one clip each.
-# Round 2: Parler-TTS designs a narrator from a text description; the cloning engines then copy that
+# Round 2: Parler-TTS designed a narrator from a text description; the cloning engines then copy that
 # synthetic narrator (ref.wav), so no real person's voice is cloned.
 name: voice-test
 on:
@@ -9,50 +9,26 @@ on:
   workflow_dispatch:
 
 jobs:
-  design:
-    runs-on: ubuntu-latest
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [parler-jon, parler-gary]  # round 1 engines: kokoro chatterbox-5 chatterbox-8 dia zonos
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.11"}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - run: pip install -q soundfile numpy git+https://github.com/huggingface/parler-tts.git  # its own torch + torchaudio pair: mixing in CPU-index torch broke torchaudio
-      - run: python voice/speak.py ${{ matrix.engine }} raw.wav
-      - run: bash voice/master.sh raw.wav ${{ matrix.engine }}.mp3
-      - uses: actions/upload-artifact@v4
-        with: {name: "${{ matrix.engine }}", path: "${{ matrix.engine }}.mp3"}
-      - uses: actions/upload-artifact@v4
-        with: {name: "raw-${{ matrix.engine }}", path: raw.wav}
-
   clone:
-    needs: design
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        engine: [chatterbox-ref, turbo, oute]
+        engine: [cbref, oute]  # turbo and the parler-* designs ran in run 48994929745
         ref: [parler-jon, parler-gary]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - uses: actions/download-artifact@v4
-        with: {name: "raw-${{ matrix.ref }}"}
-      - run: ffmpeg -loglevel error -i raw.wav -t 12 -ac 1 ref.wav  # first ~12 s of the designed narrator
+      - run: cp voice/refs/${{ matrix.ref }}.wav ref.wav  # 12 s of a Parler-designed narrator (made in run 48994929745)
       - name: install
         run: |
           pip install -q soundfile numpy
           case ${{ matrix.engine }} in
-            chatterbox-ref|turbo) pip install -q chatterbox-tts ;;
-            oute) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q outetts ;;
+            cbref|turbo) pip install -q chatterbox-tts ;;
+            oute) pip install -q outetts ;;
           esac
       - run: python voice/speak.py ${{ matrix.engine }} raw.wav
       - run: bash voice/master.sh raw.wav ${{ matrix.engine }}-${{ matrix.ref }}.mp3
