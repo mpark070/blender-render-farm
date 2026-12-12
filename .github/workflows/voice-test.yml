@@ -1,6 +1,6 @@
 # Reads voice/passage.txt with free, commercially usable TTS engines on CPU and uploads one clip each.
-# Round 2: Parler-TTS designed a narrator from a text description; the cloning engines then copy that
-# synthetic narrator (ref.wav), so no real person's voice is cloned.
+# Round 2: the cloning engines copy a synthetic narrator (ref.wav, made by Kokoro), so no real person's voice
+# is cloned; Parler-TTS tries to design a narrator from a text description.
 name: voice-test
 on:
   push:
@@ -30,27 +30,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: "raw-${{ matrix.engine }}", path: raw.wav}
 
+  kref:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        voice: [bm_lewis, am_onyx]  # deep male Kokoro voices, only as timbre references
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
+      - run: pip install -q soundfile numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple && pip install -q kokoro
+      - run: python voice/speak.py kref-${{ matrix.voice }} ref.wav
+      - uses: actions/upload-artifact@v4
+        with: {name: "ref-${{ matrix.voice }}", path: ref.wav}
+
   clone:
-    if: github.event_name == 'workflow_dispatch'  # clones need good refs in voice/refs first
+    needs: kref
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        engine: [cbref, oute]  # turbo and the parler-* designs ran in run 48994929745
-        ref: [parler-jon, parler-gary]
+        engine: [cbref, turbo, oute]
+        ref: [bm_lewis, am_onyx]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - run: cp voice/refs/${{ matrix.ref }}.wav ref.wav  # 12 s of a Parler-designed narrator (made in run 48994929745)
+      - uses: actions/download-artifact@v4
+        with: {name: "ref-${{ matrix.ref }}"}
       - name: install
         run: |
           pip install -q soundfile numpy
           case ${{ matrix.engine }} in
             cbref|turbo) pip install -q chatterbox-tts ;;
-            oute) pip install -q outetts ;;
+            oute) pip install -q outetts torchcodec ;;
           esac
       - run: python voice/speak.py ${{ matrix.engine }} raw.wav
       - run: bash voice/master.sh raw.wav ${{ matrix.engine }}-${{ matrix.ref }}.mp3

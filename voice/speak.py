@@ -29,6 +29,13 @@ elif engine.startswith("chatterbox"):  # emotion exaggeration: 0.5 is neutral, h
              for s in text.replace(". ", ".\n").split("\n") if s.strip()]  # sentence by sentence: steadier
     gap = np.zeros(int(m.sr * 0.25))
     sf.write(out, np.concatenate([np.concatenate([p, gap]) for p in parts]), m.sr)
+elif engine.startswith("kref-"):  # a clean 10 s reference narrator for the cloning engines, not the passage itself
+    from kokoro import KPipeline
+    v = engine[5:]
+    line = ("The records of that year survive in the parish registers. Page after page of names, "
+            "written in a careful, tired hand, by men who knew they might be next.")
+    wav = np.concatenate([a for _, _, a in KPipeline(lang_code=v[0])(line, voice=v, speed=0.9)])
+    sf.write(out, wav, 24000)
 elif engine == "dia":
     from dia.model import Dia
     m = Dia.from_pretrained("nari-labs/Dia-1.6B-0626", compute_dtype="float32", device=torch.device("cpu"))
@@ -52,7 +59,7 @@ elif engine.startswith("parler-"):  # voice designed in words; a named speaker k
     from parler_tts import ParlerTTSForConditionalGeneration
     from transformers import AutoTokenizer
     name = engine.split("-")[1].capitalize()
-    m = ParlerTTSForConditionalGeneration.from_pretrained("parler-tts/parler-tts-large-v1")
+    m = ParlerTTSForConditionalGeneration.from_pretrained("parler-tts/parler-tts-large-v1", attn_implementation="eager")  # sdpa gave pure noise twice
     tok = AutoTokenizer.from_pretrained("parler-tts/parler-tts-large-v1")
     desc = tok(f"{name}'s voice is deep and low-pitched. He narrates a dark history documentary slowly, "
                "with quiet sorrow and gravity, letting each line land. The recording is very clear and close-sounding, in a quiet room.",
