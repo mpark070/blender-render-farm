@@ -29,7 +29,7 @@ def _visible(o):
     if o.hide_render:
         return False
     s = o.matrix_world.to_scale()
-    return min(abs(s.x), abs(s.y), abs(s.z)) > 0.01  # clay.hide() scales to ~0
+    return max(abs(s.x), abs(s.y), abs(s.z)) > 0.01  # clay.hide() scales every axis to ~0; a flat plane has z=0
 
 
 def _corners(o):
