@@ -1,1 +1,1 @@
-stills/yamaguchi.json
+stills/yamaguchi3.json

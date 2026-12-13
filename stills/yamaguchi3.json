@@ -1,0 +1,34 @@
+{
+ "style": "black and white photograph, Japan 1945, 35mm documentary film still, natural light, film grain, high contrast, realistic, vertical composition",
+ "negative": "color, text, letters, watermark, signature, modern, cartoon, anime, painting, gore, blood, wounds, deformed, extra limbs, lowres, blurry",
+ "shots": {
+  "people": "two Japanese civilians in 1940s clothes on wide stone bank steps in harsh morning sun, a man in a hat standing on the lower step and a woman sitting on a step resting, seen from a distance, strong shadows",
+  "docks_cloud": "a Japanese man in a 1940s suit and hat seen from behind on a harbour quay, staring at a giant mushroom cloud rising far away beyond the hills on the horizon, smoke column and billowing cap",
+  "window_cloud": "a tall office window looking out over a hillside harbour city with shipyard cranes, a giant mushroom cloud rising beyond the hills, billowing smoke cap and column"
+ },
+ "seeds": [
+  5,
+  17,
+  29
+ ],
+ "size": [
+  768,
+  1344
+ ],
+ "steps": 8,
+ "lightning": "sdxl_lightning_8step_lora.safetensors",
+ "init": {
+  "people": {
+   "image": "init/steps-people.png",
+   "strength": 0.5
+  },
+  "docks_cloud": {
+   "image": "init/docks-cloud.png",
+   "strength": 0.6
+  },
+  "window_cloud": {
+   "image": "init/window-cloud.png",
+   "strength": 0.6
+  }
+ }
+}
