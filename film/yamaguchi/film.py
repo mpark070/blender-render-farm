@@ -81,6 +81,22 @@ SIT = [(-0.03, -0.79), (-0.09, -0.70), (-0.12, -0.55), (-0.12, -0.40), (-0.10, -
        (0.07, -0.66), (0.03, -0.79)]
 
 
+def plane_overlay(fr, spec, e):
+    """A small bomber silhouette crossing the sky: spec {from: [x, y], to: [x, y], size: px}, e = 0..1 progress."""
+    (x0, y0), (x1, y1), sz = spec["from"], spec["to"], spec["size"]
+    x, y = x0 + (x1 - x0) * e, y0 + (y1 - y0) * e
+    k = 4
+    m = Image.new("L", (W * k, H * k), 0)
+    d = ImageDraw.Draw(m)
+    pt = lambda u, v: ((x + u * sz) * k, (y + v * sz) * k)
+    d.polygon([pt(-0.5, -0.04), pt(0.5, -0.03), pt(0.55, 0), pt(0.5, 0.03), pt(-0.5, 0.04)], fill=255)     # fuselage
+    d.polygon([pt(0.05, -0.03), pt(-0.12, -0.75), pt(-0.2, -0.75), pt(-0.08, 0.0), pt(-0.2, 0.75), pt(-0.12, 0.75),
+               pt(0.05, 0.03)], fill=255)                                                                 # wings
+    d.polygon([pt(-0.42, 0), pt(-0.52, -0.22), pt(-0.56, -0.22), pt(-0.5, 0), pt(-0.56, 0.22), pt(-0.52, 0.22)], fill=255)
+    a = np.asarray(m.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255 * 0.8
+    return fr * (1 - a) + 70 * a
+
+
 def people_mask(spec):
     """Soft silhouettes of people: [x, y_feet, height, pose] with pose 'stand' | 'sit'. Drawn 4x and scaled down."""
     k = 4
@@ -163,6 +179,8 @@ def frames_for(scene):
                 yield t0 + lt, fr
                 continue
             fr = move(base, dep, e, p["move"])
+            if p.get("plane"):
+                fr = plane_overlay(fr, p["plane"], (i + 0.5) / n)
             if fx == "flash":                                            # white-out at the end of this part
                 k = ease((lt - p["flash_at"]) / 0.25)
                 fr = fr + (255 - fr) * k
