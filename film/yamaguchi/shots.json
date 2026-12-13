@@ -1,23 +1,213 @@
 {
-  "hook": {"parts": [
-    {"still": "stills/steps.png", "seconds": 3.05, "fx": "blast", "flash_at": -1, "white": 0.1, "ease": false,
-     "people": [[300, 1810, 560, "stand"], [700, 1585, 380, "sit"]], "move": {"zoom": 0.06, "parallax": 0.02}},
-    {"still": "stills/train.png", "seconds": 2.65, "move": {"zoom": 0.03, "drift": 40, "parallax": 0.06}}]},
-  "date": {"parts": [
-    {"still": "stills/city.png", "seconds": 3.1, "move": {"zoom": 0.06, "parallax": 0.05}},
-    {"still": "stills/plane.png", "seconds": 1.7, "move": {"zoom": 0.02, "parallax": 0.04, "focus": [0.5, 0.35]}}]},
-  "flash": {"parts": [
-    {"still": "stills/plane.png", "seconds": 2.05, "plane": {"from": [930, 330], "to": [640, 270], "size": 70},
-     "move": {"zoom": 0.05, "parallax": 0.05, "focus": [0.5, 0.25]}},
-    {"still": "stills/steps.png", "seconds": 1.45, "fx": "blast", "flash_at": 0.62, "white": 0.3, "ease": false,
-     "people": [[300, 1810, 560, "stand"], [700, 1585, 380, "sit"]], "move": {"zoom": 0.03, "parallax": 0.02}},
-    {"still": "assets/cloud-hiroshima.jpg", "seconds": 2.1, "crop": [0.5, 0.0], "move": {"zoom": 0.05, "parallax": 0.0, "focus": [0.5, 0.2]}}]},
-  "shelter": {"parts": [{"still": "stills/shelter.png", "seconds": 4.6, "move": {"zoom": 0.05, "parallax": 0.05}}]},
-  "home": {"parts": [{"still": "stills/train.png", "seconds": 1.8, "crop": [0.5, 0.5], "move": {"zoom": 0.1, "parallax": 0.05, "focus": [0.3, 0.6]}}]},
-  "work": {"parts": [{"still": "stills/office.png", "seconds": 4.5, "move": {"zoom": 0.07, "parallax": 0.05}}]},
-  "crazy": {"parts": [{"still": "stills/office.png", "seconds": 1.9, "move": {"zoom": 0.12, "parallax": 0.02, "focus": [0.3, 0.3]}}]},
-  "again": {"parts": [
-    {"still": "stills/window.png", "seconds": 1.65, "fx": "flash", "flash_at": 1.39, "move": {"zoom": 0.03, "parallax": 0.03}},
-    {"still": "assets/cloud-nagasaki.jpg", "seconds": 2.95, "crop": [0.5, 0.0], "move": {"zoom": 0.05, "parallax": 0.0, "focus": [0.5, 0.2]}}]},
-  "end": {"parts": [{"still": "stills/memorial.png", "seconds": 6.0, "fx": "fade_out", "move": {"zoom": 0.06, "parallax": 0.05}}]}
+ "hook": {
+  "parts": [
+   {
+    "still": "stills/people.png",
+    "seconds": 3.05,
+    "fx": "blast",
+    "flash_at": -1,
+    "white": 0.1,
+    "ease": false,
+    "move": {
+     "zoom": 0.06,
+     "parallax": 0.02
+    },
+    "clean": "stills/people-clean.png",
+    "mask": "stills/people-mask.png"
+   },
+   {
+    "still": "stills/train.png",
+    "seconds": 2.65,
+    "move": {
+     "zoom": 0.03,
+     "drift": 40,
+     "parallax": 0.06
+    }
+   }
+  ]
+ },
+ "date": {
+  "parts": [
+   {
+    "still": "stills/city.png",
+    "seconds": 3.7,
+    "move": {
+     "zoom": 0.06,
+     "parallax": 0.05
+    }
+   },
+   {
+    "still": "stills/plane.png",
+    "seconds": 2.5,
+    "move": {
+     "zoom": 0.02,
+     "parallax": 0.04,
+     "focus": [
+      0.5,
+      0.35
+     ]
+    }
+   }
+  ]
+ },
+ "flash": {
+  "parts": [
+   {
+    "still": "stills/plane.png",
+    "seconds": 2.05,
+    "plane": {
+     "from": [
+      930,
+      330
+     ],
+     "to": [
+      640,
+      270
+     ],
+     "size": 70
+    },
+    "move": {
+     "zoom": 0.05,
+     "parallax": 0.05,
+     "focus": [
+      0.5,
+      0.25
+     ]
+    }
+   },
+   {
+    "still": "stills/people.png",
+    "seconds": 1.45,
+    "fx": "blast",
+    "flash_at": 0.62,
+    "white": 0.3,
+    "ease": false,
+    "move": {
+     "zoom": 0.03,
+     "parallax": 0.02
+    },
+    "clean": "stills/people-clean.png",
+    "mask": "stills/people-mask.png"
+   },
+   {
+    "still": "stills/docks_cloud.png",
+    "seconds": 2.1,
+    "crop": [
+     0.5,
+     0.5
+    ],
+    "move": {
+     "zoom": 0.05,
+     "parallax": 0.04,
+     "focus": [
+      0.65,
+      0.2
+     ]
+    }
+   }
+  ]
+ },
+ "shelter": {
+  "parts": [
+   {
+    "still": "stills/shelter.png",
+    "seconds": 4.6,
+    "move": {
+     "zoom": 0.05,
+     "parallax": 0.05
+    }
+   }
+  ]
+ },
+ "home": {
+  "parts": [
+   {
+    "still": "stills/train.png",
+    "seconds": 1.8,
+    "crop": [
+     0.5,
+     0.5
+    ],
+    "move": {
+     "zoom": 0.1,
+     "parallax": 0.05,
+     "focus": [
+      0.3,
+      0.6
+     ]
+    }
+   }
+  ]
+ },
+ "work": {
+  "parts": [
+   {
+    "still": "stills/office.png",
+    "seconds": 6.4,
+    "move": {
+     "zoom": 0.07,
+     "parallax": 0.05
+    }
+   }
+  ]
+ },
+ "crazy": {
+  "parts": [
+   {
+    "still": "stills/office.png",
+    "seconds": 1.9,
+    "move": {
+     "zoom": 0.12,
+     "parallax": 0.02,
+     "focus": [
+      0.3,
+      0.3
+     ]
+    }
+   }
+  ]
+ },
+ "again": {
+  "parts": [
+   {
+    "still": "stills/window.png",
+    "seconds": 1.65,
+    "fx": "flash",
+    "flash_at": 1.39,
+    "move": {
+     "zoom": 0.03,
+     "parallax": 0.03
+    }
+   },
+   {
+    "still": "stills/window_cloud.png",
+    "seconds": 2.95,
+    "crop": [
+     0.5,
+     0.5
+    ],
+    "move": {
+     "zoom": 0.05,
+     "parallax": 0.03,
+     "focus": [
+      0.6,
+      0.2
+     ]
+    }
+   }
+  ]
+ },
+ "end": {
+  "parts": [
+   {
+    "still": "stills/memorial.png",
+    "seconds": 6.0,
+    "fx": "fade_out",
+    "move": {
+     "zoom": 0.06,
+     "parallax": 0.05
+    }
+   }
+  ]
+ }
 }

@@ -157,8 +157,13 @@ def frames_for(scene):
         n = round(p["seconds"] * FPS)
         fx = p.get("fx")
         if fx == "blast":  # people on the steps -> white flash -> only their shadows remain on bleached stone
-            mask = people_mask(p["people"])
-            people = img * (1 - mask) + 22 * mask
+            if "clean" in p:   # generated people (prep_people.py made the empty steps and where the bodies were)
+                people = img
+                img = gray(p["clean"], p.get("crop", (0.5, 0.5)))[0]
+                mask = gray(p["mask"], p.get("crop", (0.5, 0.5)))[0] / 255
+            else:              # drawn silhouettes
+                mask = people_mask(p["people"])
+                people = img * (1 - mask) + 22 * mask
             stain = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)), np.float32) / 255
             rough = np.asarray(Image.fromarray((np.random.default_rng(5).random((H // 8, W // 8)) * 255).astype(np.uint8))
                                .resize((W, H), Image.BICUBIC), np.float32) / 255
