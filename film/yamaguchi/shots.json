@@ -1,0 +1,16 @@
+{
+  "date": {"parts": [{"still": "stills/city.png", "seconds": 5.5, "move": {"zoom": 0.08, "parallax": 0.05}}]},
+  "plane": {"parts": [{"still": "stills/plane.png", "seconds": 3.5, "move": {"zoom": 0.03, "drift": -30, "parallax": 0.05, "focus": [0.5, 0.35]}}]},
+  "flash": {"parts": [
+    {"still": "stills/steps.png", "seconds": 2.4, "fx": "blast", "flash_at": 0.71, "white": 0.3, "ease": false,
+     "people": [[300, 1810, 560, "stand"], [700, 1585, 380, "sit"]], "move": {"zoom": 0.04, "parallax": 0.02}},
+    {"still": "assets/cloud-hiroshima.jpg", "seconds": 2.2, "crop": [0.5, 0.0], "move": {"zoom": 0.05, "parallax": 0.0, "focus": [0.5, 0.2]}}]},
+  "shelter": {"parts": [{"still": "stills/shelter.png", "seconds": 4.6, "move": {"zoom": 0.05, "parallax": 0.05}}]},
+  "home": {"parts": [{"still": "stills/train.png", "seconds": 2.9, "move": {"zoom": 0.02, "drift": 40, "parallax": 0.06}}]},
+  "work": {"parts": [{"still": "stills/office.png", "seconds": 6.4, "move": {"zoom": 0.07, "parallax": 0.05}}]},
+  "crazy": {"parts": [{"still": "stills/office.png", "seconds": 1.9, "crop": [0.5, 0.5], "move": {"zoom": 0.12, "parallax": 0.02, "focus": [0.3, 0.3]}}]},
+  "again": {"parts": [
+    {"still": "stills/window.png", "seconds": 1.65, "fx": "flash", "flash_at": 1.39, "move": {"zoom": 0.03, "parallax": 0.03}},
+    {"still": "assets/cloud-nagasaki.jpg", "seconds": 2.95, "crop": [0.5, 0.0], "move": {"zoom": 0.05, "parallax": 0.0, "focus": [0.5, 0.2]}}]},
+  "end": {"parts": [{"still": "stills/memorial.png", "seconds": 6.0, "fx": "fade_out", "move": {"zoom": 0.06, "parallax": 0.05}}]}
+}

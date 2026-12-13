@@ -1,0 +1,33 @@
+name: film
+# Renders 2.5D old-film shot clips: one job per scene in film/<project>/shots.json (project named in film/job.txt).
+on:
+  push:
+    paths: ["film/**", ".github/workflows/film.yml"]
+  workflow_dispatch:
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {scenes: "${{ steps.p.outputs.scenes }}", dir: "${{ steps.p.outputs.dir }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          dir=film/$(tr -d '[:space:]' < film/job.txt)
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "scenes=$(python3 -c "import json;print(json.dumps(list(json.load(open('$dir/shots.json')))))")" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q numpy pillow onnxruntime && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: curl -sfL -o depth.onnx https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_int8.onnx
+      - run: DEPTH_MODEL=$PWD/depth.onnx python ${{ needs.plan.outputs.dir }}/film.py ${{ matrix.scene }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "clip-${{ matrix.scene }}", path: "${{ needs.plan.outputs.dir }}/out/clips/"}
