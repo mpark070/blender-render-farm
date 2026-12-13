@@ -1,21 +1,32 @@
 name: stills
 on:
   push:
-    paths: ["stills/**", ".github/workflows/stills.yml"]
+    paths: ["stills/job.txt", ".github/workflows/stills.yml"]
   workflow_dispatch:
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {shots: "${{ steps.p.outputs.shots }}", spec: "${{ steps.p.outputs.spec }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          spec=$(cat stills/job.txt | tr -d '[:space:]')
+          echo "spec=$spec" >> "$GITHUB_OUTPUT"
+          echo "shots=$(python3 -c "import json;print(json.dumps(list(json.load(open('$spec'))['shots'])))")" >> "$GITHUB_OUTPUT"
   gen:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
-        shot: [street, door, cart]
+        shot: ${{ fromJSON(needs.plan.outputs.shots) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q diffusers transformers accelerate safetensors
-      - run: python stills/gen.py stills/plague.json ${{ matrix.shot }} out
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q diffusers transformers accelerate safetensors peft
+      - run: python stills/gen.py ${{ needs.plan.outputs.spec }} ${{ matrix.shot }} out
       - uses: actions/upload-artifact@v4
         with: {name: "stills-${{ matrix.shot }}", path: out/}

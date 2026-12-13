@@ -1,0 +1,18 @@
+{
+  "style": "black and white photograph, Japan 1945, 35mm documentary film still, natural light, film grain, high contrast, realistic, vertical composition",
+  "negative": "color, text, letters, watermark, signature, modern, cartoon, anime, painting, gore, blood, wounds, deformed, extra limbs, lowres, blurry",
+  "shots": {
+    "city": "a quiet Japanese city street on a summer morning in 1945, low wooden houses with tiled roofs, tram wires overhead, a few pedestrians in the distance",
+    "plane": "a Japanese man in a 1940s suit and hat walking alone along a harbour quay, seen from behind, looking up at a clear sky where a tiny aircraft glints very high",
+    "steps": "wide stone steps at the entrance of a 1940s bank building with a granite wall, empty, harsh low morning sunlight, strong shadows",
+    "shelter": "inside a dark earthen air-raid shelter at night, a few exhausted people sitting in silhouette, one small oil lamp",
+    "train": "inside a crowded 1945 Japanese steam train carriage, passengers in shadow, a man with a bandaged head looking out of the window at passing hills",
+    "office": "a 1940s shipyard drafting office in Japan, desks covered in ship blueprints, a young man with a bandaged arm talking to an older supervisor in a suit, tall windows",
+    "window": "a tall office window in 1945 looking out over a hillside harbour city with shipyard cranes, bright hazy sky",
+    "memorial": "an elderly Japanese man seen from behind standing quietly before a stone peace memorial with folded paper cranes and flowers, soft light"
+  },
+  "seeds": [5, 17],
+  "size": [768, 1344],
+  "steps": 8,
+  "lightning": "sdxl_lightning_8step_lora.safetensors"
+}
