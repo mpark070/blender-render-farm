@@ -256,9 +256,10 @@ def swap(p, kw, parts, hidden):
     extra = []
     if kw.get("skirt"):
         hip = local("Hips")
-        top_z, hem = hip.z + 0.12, 0.45  # waist to just below the knee
+        top_z = hip.z + 0.12
+        hem = 0.05 if kw.get("hat") == "coif" else 0.45  # women (coif) wear floor-length skirts; men a knee-length robe
         t = clay.add("cone", clay.mat(name + "_m_tunic", kw["skirt"]), (0, 0, (top_z + hem) / 2), (1, 1, 1),
-                     parent=p["body"], vertices=28, radius1=0.31, radius2=0.2, depth=top_z - hem)
+                     parent=p["body"], vertices=28, radius1=0.31 if hem > 0.2 else 0.36, radius2=0.2, depth=top_z - hem)
         extra.append(t)
     if kw.get("hat") in ("turban", "cap", "coif", "brim"):
         hv = [body.matrix_world @ body.data.vertices[i].co for q in body.data.polygons if q.material_index == 5
