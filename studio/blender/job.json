@@ -1,1 +1,1 @@
-{"script": "studio/blender/icehouse_people.py", "name": "icehouse-people", "full": false, "preview_frames": [99, 299, 457, 609, 812, 994, 1176, 1383, 1605, 1816, 2048, 925], "end": 2191, "machines": 1, "samples": 20, "res": 540, "fps": 30}
+{"script": "studio/blender/plague_people.py", "name": "plague-people", "full": false, "preview_frames": [137, 376, 608, 823, 969, 1126, 1299, 1444, 1606, 1803, 1988, 2142], "end": 2213, "machines": 1, "samples": 20, "res": 540, "fps": 30}

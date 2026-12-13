@@ -27,16 +27,18 @@ LEG = ("UpperLeg", "LowerLeg")
 HEAD = ("Head", "Neck")
 
 
-def capture():
-    orig = clay.person
-
+def wrap(orig):
+    """A person() that records each clay figure for swap_all(). For scenes with their own person() (plague.py)."""
     def person(name, coat, loc, **kw):
         before = set(bpy.data.objects)
         p = orig(name, coat, loc, **kw)
         PEOPLE.append((p, dict(kw, coat=coat), [o for o in bpy.data.objects if o not in before and o.type == "MESH"]))
         return p
+    return person
 
-    clay.person = person
+
+def capture():
+    clay.person = wrap(clay.person)
 
 
 def _empty(name, parent, loc=(0, 0, 0)):
@@ -258,7 +260,7 @@ def swap(p, kw, parts, hidden):
         t = clay.add("cone", clay.mat(name + "_m_tunic", kw["skirt"]), (0, 0, (top_z + hem) / 2), (1, 1, 1),
                      parent=p["body"], vertices=28, radius1=0.31, radius2=0.2, depth=top_z - hem)
         extra.append(t)
-    if kw.get("hat") in ("turban", "cap"):
+    if kw.get("hat") in ("turban", "cap", "coif", "brim"):
         hv = [body.matrix_world @ body.data.vertices[i].co for q in body.data.polygons if q.material_index == 5
               for i in q.vertices]
         c = sum(hv, Vector()) / len(hv)
@@ -268,6 +270,8 @@ def swap(p, kw, parts, hidden):
         if kw["hat"] == "turban":
             parts_hat.append(clay.add("torus", hatm, (c.x, c.y, top_z - r * 0.6), (1, 1, 1.25), major_radius=r * 1.0,
                                       minor_radius=r * 0.42, major_segments=28, minor_segments=12))
+        if kw["hat"] == "brim":  # a felt hat: crown plus a wide flat brim
+            parts_hat.append(clay.add("cylinder", hatm, (c.x, c.y, top_z - r * 0.45), (r * 1.75, r * 1.75, r * 0.05), vertices=28))
         bpy.context.view_layer.update()
         for o in parts_hat:
             mw = o.matrix_world.copy()
