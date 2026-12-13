@@ -1,0 +1,12 @@
+{
+  "style": "dark cinematic painterly illustration, 17th century London 1665, muted earth tones, deep shadows, warm lantern light against cold blue night, atmospheric haze, film still, highly detailed, vertical composition",
+  "negative": "text, letters, words, watermark, signature, logo, modern, cars, electric light, cartoon, anime, blurry, deformed hands, extra limbs, lowres, oversaturated",
+  "shots": {
+    "street": "a narrow cobbled street at night, tall timber-framed houses with overhanging upper floors leaning inwards, shuttered windows, a few lit by candlelight, wet cobbles reflecting a lantern, a church spire in the far distance, empty and silent",
+    "door": "close-up of a heavy old wooden plank door in a timber-framed house at night, a large red cross painted on the door, iron ring handle, a single candle glow from a window beside it, grim and quiet",
+    "cart": "night street, a wooden handcart loaded with bodies wrapped in white sheets, a man in a dark coat and hat walking ahead ringing a small hand bell and holding a lantern, two men carrying a body wrapped in a sheet out of a doorway, mist"
+  },
+  "seeds": [11, 23],
+  "size": [768, 1344],
+  "steps": 30
+}

@@ -1,0 +1,21 @@
+name: stills
+on:
+  push:
+    paths: ["stills/**", ".github/workflows/stills.yml"]
+  workflow_dispatch:
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [street, door, cart]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q diffusers transformers accelerate safetensors
+      - run: python stills/gen.py stills/plague.json ${{ matrix.shot }} out
+      - uses: actions/upload-artifact@v4
+        with: {name: "stills-${{ matrix.shot }}", path: out/}
