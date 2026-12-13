@@ -1,11 +1,11 @@
 [
- ["date", "August sixth, nineteen forty-five. Tsutomu Yamaguchi is in Hiroshima, on a business trip."],
- ["plane", "He's walking to the docks when he sees a plane, high above the city."],
- ["flash", "Then... a flash. Three kilometers away."],
+ ["hook", "One man survived the atomic bomb in Hiroshima. Then he went home... to Nagasaki."],
+ ["date", "August sixth, nineteen forty-five. Tsutomu Yamaguchi is walking to the docks."],
+ ["flash", "He sees a plane, high above the city. Then... a flash. Three kilometers away."],
  ["shelter", "It burns him. It bursts his eardrums. He spends the night in a shelter."],
- ["home", "The next day, he goes home. To Nagasaki."],
- ["work", "Three days later, still bandaged, he's back at work, telling his boss how one bomb destroyed a whole city."],
+ ["home", "The next day, he goes home."],
+ ["work", "Three days later, still bandaged, he's telling his boss how one bomb destroyed a whole city."],
  ["crazy", "His boss calls him crazy."],
  ["again", "Then... the sky turns white again."],
- ["end", "He survived both. He lived to ninety-three, asking the world to give up the bomb."]
+ ["end", "He survived that too. He lived to ninety-three, asking the world to give up the bomb."]
 ]
