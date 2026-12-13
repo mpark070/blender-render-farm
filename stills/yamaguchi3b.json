@@ -1,0 +1,24 @@
+{
+ "style": "black and white photograph, Japan 1945, 35mm documentary film still, natural light, film grain, high contrast, realistic, vertical composition",
+ "negative": "color, text, letters, watermark, signature, modern, cartoon, anime, painting, gore, blood, wounds, deformed, extra limbs, lowres, blurry",
+ "shots": {
+  "window_cloud": "view through a tall office window over a hillside harbour city in 1945, beyond the hills a huge atomic mushroom cloud, a dark smoke column topped by a wide billowing mushroom-shaped cap"
+ },
+ "seeds": [
+  5,
+  17,
+  29
+ ],
+ "size": [
+  768,
+  1344
+ ],
+ "steps": 8,
+ "lightning": "sdxl_lightning_8step_lora.safetensors",
+ "init": {
+  "window_cloud": {
+   "image": "init/window-cloud.png",
+   "strength": 0.7
+  }
+ }
+}
