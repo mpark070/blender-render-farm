@@ -168,10 +168,13 @@ for i in range(10):
 tent = empty("tent", (22, 26, 0), rot=(0, 0, 0.5))
 mesh("tent", [(-3, -3.5, 0), (3, -3.5, 0), (0, -3.5, 4.5), (-3, 3.5, 0), (3, 3.5, 0), (0, 3.5, 4.5)],
      [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], TENT, tent)
+HILL = mat("hill", (0.22, 0.36, 0.16))
 for i in range(7):
-    add("uv_sphere", mat("hill", (0.22, 0.36, 0.16)), (-260 + i * 85, 330, -10), (70, 40, 30), segments=24, ring_count=12)
+    add("uv_sphere", HILL, (-260 + i * 85, 330, -10), (70, 40, 30), segments=24, ring_count=12)
 
-front = [span(GRASS, -3000, 3000, -3000, -0.02, -0.4, 0.0, bevel=0)]  # to the horizon: the low shot looks this way  # seen only from behind, in the "low" shot
+front = [span(GRASS, -400, 400, -400, -0.02, -0.4, 0.0, bevel=0)]  # seen only from behind, in the "low" shot
+# hills close the view inside the camera's 500 clip distance, as the back hills do; past them was a black void
+front += [add("uv_sphere", HILL, (-300 + i * 85, -330, -10), (70, 40, 30), segments=24, ring_count=12) for i in range(8)]
 for i in range(10):
     x, y, h = random.uniform(-60, 60), random.uniform(-40, -160), random.uniform(10, 17)
     t = empty("front_pine", (x, y, 0))
