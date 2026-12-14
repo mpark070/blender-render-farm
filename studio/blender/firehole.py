@@ -98,7 +98,7 @@ sky = Sky({  # horizon, zenith, strength, stars, sun energy, sun colour, elevati
 # ---------------------------------------------------------------------------------------------------------------
 PIT_R, PIT_D = 1.6, 3.0  # about 30 cm across and 30 cm deep
 AIR_TOP = Vector((-7.0, 0, 0.6))  # the mouth of the air hole, upwind
-AIR_END = Vector((-0.9, 0, -PIT_D + 0.55))  # where the tunnel meets the base of the pit
+AIR_END = Vector((-0.9, 0, -PIT_D + 0.75))  # where the tunnel meets the base of the pit
 AIR_R = 0.75
 TUN = AIR_END - AIR_TOP
 TUN_LEN = TUN.length
@@ -113,7 +113,7 @@ def cutter(kind, **kw):
 
 pit_cut = cutter("cylinder", loc=(0, 0, 5), scale=(PIT_R, PIT_R, 0.5), vertices=64)
 tun_root = empty("tunnel", AIR_TOP, rot=TUN_ROT)
-tun_cut = cutter("cylinder", loc=(0, 0, TUN_LEN / 2 + 0.3), scale=(AIR_R, AIR_R, TUN_LEN / 2 + 0.6), vertices=40)
+tun_cut = cutter("cylinder", loc=(0, 0, TUN_LEN / 2), scale=(AIR_R, AIR_R, TUN_LEN / 2 + 0.4), vertices=40)
 tun_cut.parent = tun_root
 mouth_cut = cutter("cone", loc=(AIR_TOP.x, 0, 0.35), scale=(1, 1, 1), vertices=40, radius1=0.6, radius2=1.4, depth=0.9)
 
@@ -130,13 +130,13 @@ def tunnel(frame, k, interp="BEZIER"):
     key(mouth_cut, "scale", frame, Vector((1, 1, 1)) * max(min(k * 4, 1), 0.001), interp)
 
 
-ground = span(EARTH, -45, 45, 0, 70, -9, 0, bevel=0)
+ground = span(EARTH, -45, 45, 0, 70, -24, 0, bevel=0)
 for c in (pit_cut, tun_cut, mouth_cut):
     md = ground.modifiers.new("cut", "BOOLEAN")
     md.operation, md.object, md.solver = "DIFFERENCE", c, "EXACT"
 for x0, x1, y0, y1 in ((-300, -45, -300, 400), (45, 300, -300, 400), (-45, 45, 70, 400)):
     span(GRASS, x0, x1, y0, y1, -0.4, 0.0, bevel=0)
-span(TABLE, -300, 300, -300, 0, -9.6, -9.0, bevel=0)  # the floor under the diorama, seen below the cut
+span(TABLE, -300, 300, -300, 0, -24.6, -24.0, bevel=0)  # the floor under the diorama, seen below the cut
 
 for i in range(40):  # stones in the cut face, half buried
     x, z = random.uniform(-44, 44), random.uniform(-8.5, -0.6)
@@ -155,7 +155,7 @@ for i in range(18):  # roots near the top of the cut
 for i in range(22):
     a, d = random.uniform(0.15, math.pi - 0.15), random.uniform(28, 120)
     x, y = d * math.cos(a), d * math.sin(a) + 12
-    if abs(x) < 14 and y < 30:
+    if abs(x) < 16 and y < 95:
         continue
     h = random.uniform(9, 17)
     add("cylinder", BARK, (x, y, h * 0.15), (0.45, 0.45, h * 0.15), vertices=10)
@@ -389,15 +389,16 @@ cam.move(T0["wind"], LAST("wind"), D, W, 8)
 
 # 6 low: night; from a distance the fire is hidden below the ground
 sky(T0["low"], "dusk")
-sky(F("low", 1.2), "night", "BEZIER")
+sky(F("low", 0.4), "dusk", "BEZIER")
+sky(F("low", 1.6), "night", "CONSTANT")
 blaze(T0["low"], LAST("low"), 1.2, 0, 480, 0.25)
 stream(airs, T0["low"], LAST("low"), AIR_TOP + Vector((0, -0.25, 0)) + TUN.normalized() * 0.6,
        AIR_END + Vector((0, -0.25, 0)), 6, 28, 1.0)
 for o in front:
     hide_r(o, T0["low"], False)
     hide_r(o, T0["cook"])
-L = ((14, 95, 15), (0, 0, 0.5), 45)
-cam.move(T0["low"], LAST("low"), L, ((10, 75, 12), (0, 0, 0.5), 45), 8)
+L = ((1.5, 9, 3.2), (0, 0, -0.5), 30)
+cam.move(T0["low"], LAST("low"), L, ((9, 80, 13), (0, 0, 0.5), 40), 8)
 
 # 7 cook: green sticks across the pit, a pot on top; then the holes are filled back in
 sky(T0["cook"], "dusk")
