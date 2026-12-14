@@ -1,0 +1,9 @@
+[
+ ["hook", "You build the tallest tower in the city. Seems like a good idea... until the wind starts rocking the top floors."],
+ ["frame", "So you try a stiffer steel frame. But it's heavy, it's expensive, and the top still sways enough to make people seasick."],
+ ["notch", "So you try shaping the building, cutting notches in the corners so the wind can't grab it. It helps, but a big storm still rocks it."],
+ ["ball", "So you try hanging a giant steel ball near the top. This is the tuned mass damper. When the tower leans one way, the ball swings the other way and pulls it back."],
+ ["absorb", "But now the ball keeps swinging. So you try adding huge shock absorbers around it, to soak up the motion. These are the dampers."],
+ ["taipei", "And it's real. Taipei 101 hangs a steel ball eighteen feet wide and six hundred sixty metric tons from its ninety-second floor. And visitors can go and see it."],
+ ["cta", "Comment sway, and send this to someone scared of tall buildings."]
+]
