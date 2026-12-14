@@ -1,0 +1,11 @@
+[
+ ["hook", "You build an open campfire. Seems like a good idea... until the wind steals all your heat."],
+ ["pit", "So you try and dig a pit to block the wind. This is the fire hole, about a foot deep. But now your fire smothers and smokes, starved of air."],
+ ["tunnel", "So you try and dig a second hole beside it, and join the two with an angled tunnel. This is the air tunnel."],
+ ["draft", "Hot air rises out of the fire, and pulls fresh air in through the tunnel. Now air feeds your fire from below."],
+ ["wind", "So you try and face the air hole into the wind. Now the wind feeds it too, and your fire burns hot and clean."],
+ ["low", "Your flames stay below the ground, out of the wind, and hard to see from a distance."],
+ ["cook", "So you lay green sticks across the pit to cook on. And when you're done, you fill it back in. No trace."],
+ ["name", "This is called a Dakota fire hole."],
+ ["cta", "Comment fire, and send this to someone who still builds open campfires."]
+]
