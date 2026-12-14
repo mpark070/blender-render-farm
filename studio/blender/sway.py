@@ -16,7 +16,7 @@ import clay  # noqa: E402
 from clay import F, LAST, T0, Camera, Sky, add, box, bsdf, empty, finish, hide, key, light, mat, mesh, person, pop, pose, show, span  # noqa: E402
 
 # ---- Timeline: seconds per shot = its narration line + 0.6 s, plus holds where the picture needs time. ----
-DUR = [("hook", 8.0), ("frame", 9.0), ("notch", 9.5), ("ball", 11.0), ("absorb", 9.0), ("taipei", 13.0), ("cta", 5.5)]
+DUR = [("hook", 6.5), ("frame", 8.4), ("notch", 7.8), ("ball", 9.6), ("absorb", 7.3), ("taipei", 11.5), ("cta", 5.0)]
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 FPS = clay.FPS
@@ -318,7 +318,7 @@ gusts(T0["frame"], LAST("frame"), 5)
 for i, t in enumerate(braces):
     pop(t, F("frame", 0.6 + 0.22 * i), 6)
 glow(BRACE, F("frame", 0.6), F("frame", 4.2), (0.36, 0.38, 0.42))
-wobble(F("frame", 4.0), LAST("frame"))
+wobble(F("frame", 4.6), LAST("frame"))
 cam.move(T0["frame"], F("frame", 4.0), ((-34, -70, 40), (0, 12, 52), 26), ((-22, -62, 70), (0, 12, 74), 30), 11)
 cam.move(F("frame", 4.0), LAST("frame"), ((-22, -62, 70), (0, 12, 74), 30), ((-8, -34, 92), (-7, 12, 92), 30), 6)
 
@@ -330,10 +330,10 @@ for c in corners:
     key(c, "scale", F("notch", 0.6), Vector((1, 1, 1)), "BEZIER")
     key(c, "scale", F("notch", 2.4), Vector((0.001, 0.001, 1)), "CONSTANT")
 glow(NOTCH, F("notch", 0.4), F("notch", 2.4), (0.42, 0.62, 0.78))
-rock(T0["notch"], F("notch", 4.8), 2.4, 0.9)
-sky(F("notch", 5.0), "windy", "BEZIER")
-sky(F("notch", 6.4), "storm", "CONSTANT")
-rock(F("notch", 4.8), LAST("notch"), 0.9, 3.0)
+rock(T0["notch"], F("notch", 4.6), 2.4, 0.9)
+sky(F("notch", 4.8), "windy", "BEZIER")
+sky(F("notch", 6.0), "storm", "CONSTANT")
+rock(F("notch", 4.6), LAST("notch"), 0.9, 3.0)
 gusts(T0["notch"], F("notch", 5.0), 6)
 gusts(F("notch", 5.0), LAST("notch"), 3, 24)
 cam.move(T0["notch"], LAST("notch"), ((-70, -70, 125), (0, 12, 70), 30), ((-30, -95, 120), (0, 12, 70), 30), 11)
@@ -342,9 +342,9 @@ cam.move(T0["notch"], LAST("notch"), ((-70, -70, 125), (0, 12, 70), 30), ((-30, 
 sky(T0["ball"], "storm")
 for o in ball_parts:
     pop(o, F("ball", 0.5), 8)
-glow(BALL, F("ball", 2.6), F("ball", 5.4), (0.5, 0.52, 0.55))
-rock(T0["ball"], F("ball", 5.6), 3.0, 2.6)
-rock(F("ball", 5.6), LAST("ball"), 2.6, 0.9)
+glow(BALL, F("ball", 3.1), F("ball", 5.8), (0.5, 0.52, 0.55))
+rock(T0["ball"], F("ball", 5.0), 3.0, 2.6)
+rock(F("ball", 5.0), LAST("ball"), 2.6, 0.9)
 ball_swing(F("ball", 0.5), LAST("ball"), 2.5, 3.2)
 gusts(T0["ball"], LAST("ball"), 4, 24, zr=(60, 100))
 cam.move(T0["ball"], LAST("ball"), ((-12, -30, 86), (0, 12, 85), 24), ((7, -31, 89), (0, 12, 85), 24), 8)
@@ -352,12 +352,12 @@ cam.move(T0["ball"], LAST("ball"), ((-12, -30, 86), (0, 12, 85), 24), ((7, -31, 
 # 5 absorb: the ball keeps swinging on its own; shock absorbers pop in around it, the swing dies away
 sky(T0["absorb"], "storm")
 rock(T0["absorb"], LAST("absorb"), 0.9, 0.25)
-ball_swing(T0["absorb"], F("absorb", 3.0), 3.2, 3.2, extra=9.0)
-ball_swing(F("absorb", 3.0), LAST("absorb"), 3.2, 2.0, extra=9.0, decay=4.0)
-pop(dampers, F("absorb", 3.0), 8)
+ball_swing(T0["absorb"], F("absorb", 2.8), 3.2, 3.2, extra=9.0)
+ball_swing(F("absorb", 2.8), LAST("absorb"), 3.2, 2.0, extra=9.0, decay=4.0)
+pop(dampers, F("absorb", 2.6), 8)
 frame_on.update(dampers=True, **{"from": T0["absorb"]})
-glow(PISTON, F("absorb", 3.0), F("absorb", 6.0), (0.3, 0.32, 0.36))
-glow(PISTON, F("absorb", 7.2), LAST("absorb") + 6, (0.3, 0.32, 0.36))
+glow(PISTON, F("absorb", 2.8), F("absorb", 4.8), (0.3, 0.32, 0.36))
+glow(PISTON, F("absorb", 5.5), LAST("absorb") + 6, (0.3, 0.32, 0.36))
 gusts(T0["absorb"], LAST("absorb"), 4, 24, zr=(60, 100))
 cam.move(T0["absorb"], LAST("absorb"), ((10, -24, 82), (0, 12, 83), 24), ((-6, -26, 84), (0, 12, 82), 24), 8)
 

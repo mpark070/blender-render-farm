@@ -1,1 +1,1 @@
-{"script": "studio/blender/firehole.py", "name": "firehole", "full": true, "start": 1172, "end": 1354, "machines": 10, "samples": 16, "res": 1080, "fps": 30}
+{"script": "studio/blender/sway.py", "name": "sway", "full": false, "preview_frames": [2, 100, 190, 200, 330, 445, 452, 560, 678, 690, 830, 965, 975, 1080, 1185, 1195, 1300, 1450, 1530, 1540, 1680], "samples": 8, "res": 1080, "fps": 30}
