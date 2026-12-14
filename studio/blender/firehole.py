@@ -16,7 +16,7 @@ import clay  # noqa: E402
 from clay import F, LAST, T0, Camera, Sky, add, box, empty, finish, hide, key, light, mat, mesh, pop, revolve, show, span  # noqa: E402
 
 # ---- Timeline: seconds per shot = its narration line + 0.6 s (the studio's lead and tail). ----
-DUR = [("hook", 6.0), ("pit", 8.6), ("tunnel", 6.4), ("draft", 6.6), ("wind", 6.6), ("low", 5.4), ("cook", 7.0), ("name", 2.8), ("cta", 4.6)]
+DUR = [("hook", 6.1), ("pit", 10.55), ("tunnel", 6.7), ("draft", 7.9), ("wind", 7.8), ("low", 6.1), ("cook", 7.6), ("name", 3.1), ("cta", 5.6)]
 LENGTH = clay.setup(DUR, seed=7)
 scn = clay.scn
 
@@ -70,14 +70,14 @@ BARK = mat("bark", (0.3, 0.19, 0.11), bump=0.4)
 WOODEND = mat("wood_end", (0.72, 0.55, 0.34))
 CHAR = mat("char", (0.05, 0.04, 0.035), bump=0.3)
 EMBER = mat("ember", (1.0, 0.3, 0.05), emit=6, bump=0)
-FLAME_O = mat("flame_o", (1.0, 0.42, 0.08), emit=18, bump=0)
-FLAME_Y = mat("flame_y", (1.0, 0.8, 0.25), emit=30, bump=0)
+FLAME_O = mat("flame_o", (1.0, 0.36, 0.05), emit=7, bump=0)
+FLAME_Y = mat("flame_y", (1.0, 0.7, 0.15), emit=10, bump=0)
 PINE = mat("pine", (0.12, 0.3, 0.14))
 TENT = mat("tent", (0.85, 0.42, 0.12))
 GREENSTICK = mat("green_stick", (0.42, 0.5, 0.2), bump=0.2)
 POT = mat("pot", (0.16, 0.16, 0.17), rough=0.35, metal=0.7, bump=0.02)
 TABLE = mat("table", (0.12, 0.08, 0.06))
-HILITE = mat("hilite", (1.0, 0.85, 0.1), emit=4, bump=0)
+HILITE = mat("hilite", (1.0, 0.78, 0.02), emit=1.2, bump=0, alpha=0.6)
 WIND = mat("wind", (0.95, 0.97, 1.0), emit=3, bump=0)
 AIR = mat("air", (0.3, 0.75, 1.0), emit=4, bump=0)
 HEAT = mat("heat", (1.0, 0.45, 0.1), emit=5, bump=0)
@@ -90,7 +90,7 @@ STEAM = mat("steam", (0.95, 0.95, 0.95), emit=1.5, bump=0)
 sky = Sky({  # horizon, zenith, strength, stars, sun energy, sun colour, elevation, azimuth
     "day": ((0.95, 0.88, 0.75), (0.4, 0.6, 0.9), 1.0, 0.0, 3.2, (1, 0.93, 0.82), 38, 200),
     "dusk": ((1.0, 0.58, 0.32), (0.3, 0.32, 0.55), 0.75, 0.0, 1.6, (1, 0.62, 0.36), 12, 215),
-    "night": ((0.1, 0.13, 0.26), (0.02, 0.03, 0.09), 0.7, 0.45, 0.35, (0.6, 0.72, 1.0), 40, 200),
+    "night": ((0.12, 0.16, 0.32), (0.03, 0.05, 0.13), 1.0, 0.45, 0.9, (0.6, 0.72, 1.0), 40, 200),
 })
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -170,6 +170,18 @@ mesh("tent", [(-3, -3.5, 0), (3, -3.5, 0), (0, -3.5, 4.5), (-3, 3.5, 0), (3, 3.5
      [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], TENT, tent)
 for i in range(7):
     add("uv_sphere", mat("hill", (0.22, 0.36, 0.16)), (-260 + i * 85, 330, -10), (70, 40, 30), segments=24, ring_count=12)
+
+front = [span(GRASS, -300, 300, -300, -0.02, -0.4, 0.0, bevel=0)]  # seen only from behind, in the "low" shot
+for i in range(10):
+    x, y, h = random.uniform(-60, 60), random.uniform(-40, -160), random.uniform(10, 17)
+    t = empty("front_pine", (x, y, 0))
+    add("cylinder", BARK, (0, 0, h * 0.15), (0.45, 0.45, h * 0.15), parent=t, vertices=10)
+    for k in range(3):
+        add("cone", PINE, (0, 0, h * (0.3 + 0.22 * k)), (1, 1, 1), parent=t, vertices=14, radius1=h * (0.3 - 0.07 * k),
+            radius2=0, depth=h * 0.42)
+    front.append(t)
+for o in front:
+    hide_r(o, 1)
 
 # Spoil: the heap of dug-out earth beside the pit
 spoil = add("uv_sphere", EARTH, (5.5, 3.5, -0.2), (2.6, 2.2, 1.3), segments=24, ring_count=12)
@@ -332,37 +344,38 @@ key(spoil, "scale", F("pit", 2.4), Vector((1, 1, 1)), "CONSTANT")
 key(fire, "location", F("pit", 0.3), Vector((0, 1.0, 0)), "BEZIER")
 key(fire, "location", F("pit", 2.4), Vector((0, 1.0, -PIT_D)), "CONSTANT")
 blaze(T0["pit"], F("pit", 2.4), 0.7, 0, 250)
-highlight(pit_glow, F("pit", 2.7), F("pit", 4.6))
-blaze(F("pit", 2.5), F("pit", 4.6), 0.9, 0, 260)
-blaze(F("pit", 4.8), LAST("pit"), 0.25, 0, 70, 0.5)  # starved of air
-stream(winds, F("pit", 1.0), F("pit", 4.6), (-14, -2.2, 2.0), (14, -2.2, 2.0), 7, 34, 1.0, (0, 0.5, 1.2))
-stream(smokes, F("pit", 4.9), LAST("pit"), (0, -1.0, -1.8), (0.4, -1.0, 4.5), 7, 40, 1.0, (0.6, 0.3, 0))
-P = ((1.0, -20, 1.0), (-0.5, 0, -1.6), 34)
+highlight(pit_glow, F("pit", 3.0), F("pit", 5.2))
+blaze(F("pit", 2.5), F("pit", 6.3), 0.9, 0, 260)
+blaze(F("pit", 6.5), LAST("pit"), 0.25, 0, 70, 0.5)  # starved of air
+stream(winds, F("pit", 1.0), F("pit", 6.3), (-14, -2.2, 2.0), (14, -2.2, 2.0), 7, 34, 1.0, (0, 0.5, 1.2))
+stream(smokes, F("pit", 6.6), LAST("pit"), (0, -1.0, -1.8), (0.4, -1.0, 4.5), 7, 40, 1.0, (0.6, 0.3, 0))
+P = ((0.6, -16, 0.6), (-0.4, 0, -1.4), 30)
 cam.move(T0["pit"], F("pit", 2.6), B, P, 8)
-cam.move(F("pit", 2.6), LAST("pit"), P, ((0.6, -17, 0.4), (-0.2, 0, -1.8), 36), 8)
+cam.move(F("pit", 2.6), LAST("pit"), P, ((0.4, -13.5, 0.2), (-0.2, 0, -1.6), 32), 8)
 
 # 3 tunnel: a second hole upwind, and an angled tunnel down to the base of the pit
 sky(T0["tunnel"], "dusk")
 blaze(T0["tunnel"], LAST("tunnel"), 0.25, 0, 70, 0.5)
 stream(smokes, T0["tunnel"], F("tunnel", 2.0), (0, -1.0, -1.8), (0.4, -1.0, 4.5), 8, 40, 1.0, (0.6, 0.3, 0))
-tunnel(F("tunnel", 0.4), 0)
-tunnel(F("tunnel", 3.4), 1, "CONSTANT")
-key(spoil2, "scale", F("tunnel", 0.4), Vector((0.001,) * 3), "BEZIER")
-key(spoil2, "scale", F("tunnel", 3.4), Vector((1, 1, 1)), "CONSTANT")
-highlight(tun_glow_root, F("tunnel", 3.7), LAST("tunnel") - 2)
-T = ((-3.2, -27, 1.8), (-3.6, 0, -1.4), 34)
-cam.move(T0["tunnel"], F("tunnel", 1.6), ((0.6, -17, 0.4), (-0.2, 0, -1.8), 36), T, 8)
-cam.move(F("tunnel", 1.6), LAST("tunnel"), T, ((-3.8, -24, 1.2), (-3.4, 0, -1.4), 34), 8)
+tunnel(F("tunnel", 0.8), 0)
+tunnel(F("tunnel", 3.9), 1, "CONSTANT")
+key(spoil2, "scale", F("tunnel", 0.8), Vector((0.001,) * 3), "BEZIER")
+key(spoil2, "scale", F("tunnel", 3.9), Vector((1, 1, 1)), "CONSTANT")
+highlight(tun_glow_root, F("tunnel", 4.3), LAST("tunnel") - 2)
+T = ((-3.2, -21, 1.4), (-3.4, 0, -1.3), 28)
+cam.move(T0["tunnel"], F("tunnel", 1.6), ((0.4, -13.5, 0.2), (-0.2, 0, -1.6), 32), T, 8)
+cam.move(F("tunnel", 1.6), LAST("tunnel"), T, ((-3.8, -19, 0.9), (-3.3, 0, -1.4), 28), 8)
 
 # 4 draft: heat rises out of the pit, cool air is drawn down the tunnel; the fire comes alive
 sky(T0["draft"], "dusk")
-blaze(T0["draft"], F("draft", 1.2), 0.35, 0, 90)
-blaze(F("draft", 1.4), LAST("draft"), 1.15, 0, 420, 0.3)
-stream(heats, F("draft", 0.2), LAST("draft"), (0, -0.6, -1.6), (0, -0.6, 4.2), 8, 40, 1.0, (0.7, 0.2, 0), turn=False)
-stream(airs, F("draft", 0.8), LAST("draft"), AIR_TOP + Vector((0, -0.25, 0)) + TUN.normalized() * 0.6,
+blaze(T0["draft"], F("draft", 2.2), 0.3, 0, 80, 0.5)
+blaze(F("draft", 2.4), F("draft", 4.3), 0.65, 0, 220, 0.4)
+blaze(F("draft", 4.5), LAST("draft"), 1.15, 0, 420, 0.3)
+stream(heats, F("draft", 0.3), LAST("draft"), (0, -0.6, -1.6), (0, -0.6, 4.2), 8, 40, 1.0, (0.7, 0.2, 0), turn=False)
+stream(airs, F("draft", 2.0), LAST("draft"), AIR_TOP + Vector((0, -0.25, 0)) + TUN.normalized() * 0.6,
        AIR_END + Vector((0, -0.25, 0)), 7, 34, 1.0)
 D = ((-2.0, -19, -0.3), (-2.4, 0, -1.6), 34)
-cam.move(T0["draft"], LAST("draft"), ((-3.8, -24, 1.2), (-3.4, 0, -1.4), 34), D, 8)
+cam.move(T0["draft"], LAST("draft"), ((-3.8, -19, 0.9), (-3.3, 0, -1.4), 28), D, 8)
 
 # 5 wind: the air hole faces the wind; gusts pour in, the fire burns hard and clean
 sky(T0["wind"], "dusk")
@@ -380,27 +393,29 @@ sky(F("low", 1.2), "night", "BEZIER")
 blaze(T0["low"], LAST("low"), 1.2, 0, 480, 0.25)
 stream(airs, T0["low"], LAST("low"), AIR_TOP + Vector((0, -0.25, 0)) + TUN.normalized() * 0.6,
        AIR_END + Vector((0, -0.25, 0)), 6, 28, 1.0)
-L = ((6, -60, 2.0), (-1, 20, 0.5), 40)
-cam.move(T0["low"], F("low", 3.0), W, L, 8)
-cam.move(F("low", 3.0), LAST("low"), L, ((5, -66, 1.6), (-1, 20, 0.5), 42), 8)
+for o in front:
+    hide_r(o, T0["low"], False)
+    hide_r(o, T0["cook"])
+L = ((14, 95, 15), (0, 0, 0.5), 45)
+cam.move(T0["low"], LAST("low"), L, ((10, 75, 12), (0, 0, 0.5), 45), 8)
 
 # 7 cook: green sticks across the pit, a pot on top; then the holes are filled back in
 sky(T0["cook"], "dusk")
-pop(sticks, F("cook", 0.8), 8)
-blaze(T0["cook"], F("cook", 3.6), 1.0, 0, 400, 0.3)
-stream(steams, F("cook", 1.6), F("cook", 3.8), (0, 1.0, 1.6), (0, 1.0, 4.0), 9, 30, 1.0, (0.4, 0, 0), turn=False)
-hide(sticks, F("cook", 3.9), "BEZIER")
-key(fire, "scale", F("cook", 3.9), Vector((1, 1, 1)), "BEZIER")
-key(fire, "scale", F("cook", 4.4), Vector((0.001,) * 3), "CONSTANT")
-pit_depth(F("cook", 4.2), PIT_D)
-pit_depth(F("cook", 6.0), -0.3, "CONSTANT")
-tunnel(F("cook", 4.2), 1)
-tunnel(F("cook", 6.0), 0, "CONSTANT")
+pop(sticks, F("cook", 0.6), 8)
+blaze(T0["cook"], F("cook", 4.2), 1.0, 0, 400, 0.3)
+stream(steams, F("cook", 1.4), F("cook", 4.1), (0, 1.0, 1.6), (0, 1.0, 4.0), 9, 30, 1.0, (0.4, 0, 0), turn=False)
+hide(sticks, F("cook", 4.2), "BEZIER")
+key(fire, "scale", F("cook", 4.2), Vector((1, 1, 1)), "BEZIER")
+key(fire, "scale", F("cook", 4.7), Vector((0.001,) * 3), "CONSTANT")
+pit_depth(F("cook", 4.5), PIT_D)
+pit_depth(F("cook", 6.3), -0.3, "CONSTANT")
+tunnel(F("cook", 4.5), 1)
+tunnel(F("cook", 6.3), 0, "CONSTANT")
 for s in (spoil, spoil2):
-    key(s, "scale", F("cook", 4.2), Vector((1, 1, 1)), "BEZIER")
-    key(s, "scale", F("cook", 6.0), Vector((0.001,) * 3), "CONSTANT")
+    key(s, "scale", F("cook", 4.5), Vector((1, 1, 1)), "BEZIER")
+    key(s, "scale", F("cook", 6.3), Vector((0.001,) * 3), "CONSTANT")
 C = ((2.5, -13, 4.5), (0, 0.8, 0.2), 32)
-cam.move(T0["cook"], F("cook", 2.0), ((5, -66, 1.6), (-1, 20, 0.5), 42), C, 8)
+cam.move(T0["cook"], F("cook", 2.0), ((4, -24, 7), (0, 0.8, 0.2), 32), C, 8)
 cam.move(F("cook", 2.0), LAST("cook"), C, ((-2.5, -20, 3.0), (-3, 0.5, -0.8), 30), 8)
 
 # 8 name (one hard cut): the finished fire hole, burning, everything highlighted once
