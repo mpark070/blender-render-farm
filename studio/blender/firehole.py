@@ -171,7 +171,7 @@ mesh("tent", [(-3, -3.5, 0), (3, -3.5, 0), (0, -3.5, 4.5), (-3, 3.5, 0), (3, 3.5
 for i in range(7):
     add("uv_sphere", mat("hill", (0.22, 0.36, 0.16)), (-260 + i * 85, 330, -10), (70, 40, 30), segments=24, ring_count=12)
 
-front = [span(GRASS, -300, 300, -300, -0.02, -0.4, 0.0, bevel=0)]  # seen only from behind, in the "low" shot
+front = [span(GRASS, -3000, 3000, -3000, -0.02, -0.4, 0.0, bevel=0)]  # to the horizon: the low shot looks this way  # seen only from behind, in the "low" shot
 for i in range(10):
     x, y, h = random.uniform(-60, 60), random.uniform(-40, -160), random.uniform(10, 17)
     t = empty("front_pine", (x, y, 0))
@@ -394,6 +394,9 @@ sky(F("low", 1.6), "night", "CONSTANT")
 blaze(T0["low"], LAST("low"), 1.2, 0, 480, 0.25)
 stream(airs, T0["low"], LAST("low"), AIR_TOP + Vector((0, -0.25, 0)) + TUN.normalized() * 0.6,
        AIR_END + Vector((0, -0.25, 0)), 6, 28, 1.0)
+st = random.getstate()  # keep every other shot's randomness unchanged
+stream(winds, F("low", 0.5), F("low", 3.6), (-14, 0.5, 2.2), (14, 0.5, 2.2), 7, 30, 1.0, (0, 0.3, 1.0))  # over the hole
+random.setstate(st)
 for o in front:
     hide_r(o, T0["low"], False)
     hide_r(o, T0["cook"])

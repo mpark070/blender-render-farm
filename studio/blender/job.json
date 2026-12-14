@@ -1,1 +1,1 @@
-{"script": "studio/blender/firehole.py", "name": "firehole", "full": true, "end": 1843, "machines": 100, "samples": 16, "res": 1080, "fps": 30}
+{"script": "studio/blender/firehole.py", "name": "firehole", "full": true, "start": 1172, "end": 1354, "machines": 10, "samples": 16, "res": 1080, "fps": 30}
