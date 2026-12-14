@@ -172,9 +172,9 @@ HILL = mat("hill", (0.22, 0.36, 0.16))
 for i in range(7):
     add("uv_sphere", HILL, (-260 + i * 85, 330, -10), (70, 40, 30), segments=24, ring_count=12)
 
-front = [span(GRASS, -400, 400, -400, -0.02, -0.4, 0.0, bevel=0)]  # seen only from behind, in the "low" shot
-# hills close the view inside the camera's 500 clip distance, as the back hills do; past them was a black void
-front += [add("uv_sphere", HILL, (-300 + i * 85, -330, -10), (70, 40, 30), segments=24, ring_count=12) for i in range(8)]
+front = [span(GRASS, -3000, 3000, -3000, -0.02, -0.4, 0.0, bevel=0)]  # seen only from behind, in the "low" shot
+# a row of hills closes that view, as the back hills do
+front += [add("uv_sphere", HILL, (-900 + i * 85, -330, -10), (70, 40, 30), segments=24, ring_count=12) for i in range(22)]
 for i in range(10):
     x, y, h = random.uniform(-60, 60), random.uniform(-40, -160), random.uniform(10, 17)
     t = empty("front_pine", (x, y, 0))
@@ -314,6 +314,7 @@ hide(sticks, 1)
 
 cam = Camera()
 cam.track = True
+cam.data.clip_end = 5000  # the low shot looks out to the horizon; past 500 rendered as a black void
 
 # ---------------------------------------------------------------------------------------------------------------
 # The film: one continuous camera, moving from each shot's end pose into the next (no cuts but one, before "name")
