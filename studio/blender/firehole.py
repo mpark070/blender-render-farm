@@ -443,4 +443,9 @@ cam.move(T0["name"], LAST("name"), N, ((-1.8, -24, 2.0), (-2.6, 0, -1.0), 32), 8
 sky(T0["cta"], "dusk")
 cam.move(T0["cta"], LAST("cta"), ((-1.8, -24, 2.0), (-2.6, 0, -1.0), 32), ((6, -55, 12), (0, 10, 0), 30), 8)
 
+def _low_shadows(scene, *_):  # at night the sun's hard shadow blacked out a wedge of the far grass in the low shot
+    sky.sun.data.use_shadow = not (T0["low"] <= scene.frame_current <= LAST("low"))
+
+
+bpy.app.handlers.frame_change_pre.append(_low_shadows)
 finish(LENGTH)

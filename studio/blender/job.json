@@ -1,1 +1,1 @@
-{"script": "studio/blender/firehole_diag.py", "name": "firehole-diag", "full": false, "preview_frames": [1220, 1300, 1340, 1180], "samples": 8, "res": 1080, "fps": 30}
+{"script": "studio/blender/firehole.py", "name": "firehole", "full": true, "start": 1172, "end": 1354, "machines": 10, "samples": 16, "res": 1080, "fps": 30}
