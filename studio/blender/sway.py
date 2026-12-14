@@ -16,7 +16,7 @@ import clay  # noqa: E402
 from clay import F, LAST, T0, Camera, Sky, add, box, bsdf, empty, finish, hide, key, light, mat, mesh, person, pop, pose, show, span  # noqa: E402
 
 # ---- Timeline: seconds per shot = its narration line + 0.6 s, plus holds where the picture needs time. ----
-DUR = [("hook", 6.5), ("frame", 8.4), ("notch", 7.8), ("ball", 9.6), ("absorb", 7.3), ("taipei", 11.5), ("cta", 5.0)]
+DUR = [("hook", 6.5), ("frame", 7.4), ("notch", 7.8), ("ball", 9.6), ("absorb", 7.3), ("taipei", 11.5), ("cta", 5.0)]
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 FPS = clay.FPS
@@ -53,9 +53,9 @@ def glow(m, f0, f1, color, strength=2.5):
         key(b.inputs["Emission Strength"], "default_value", f, e, "BEZIER")
 
 
-BRACE = glowing("brace", (0.36, 0.38, 0.42), rough=0.35, metal=0.6, bump=0.03)
+BRACE = glowing("brace", (0.75, 0.22, 0.08), rough=0.45, metal=0.2, bump=0.03)
 NOTCH = glowing("notch", (0.42, 0.62, 0.78), rough=0.25, bump=0.02)
-BALL = glowing("ball", (0.5, 0.52, 0.55), rough=0.3, metal=0.8, bump=0.02)
+BALL = glowing("ball", (0.62, 0.64, 0.68), rough=0.3, metal=0.45, bump=0.02)
 PISTON = glowing("piston", (0.3, 0.32, 0.36), rough=0.35, metal=0.7, bump=0.02)
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -64,7 +64,7 @@ PISTON = glowing("piston", (0.3, 0.32, 0.36), rough=0.35, metal=0.7, bump=0.02)
 sky = Sky({  # horizon, zenith, strength, stars, sun energy, sun colour, elevation, azimuth
     "day": ((0.92, 0.9, 0.84), (0.42, 0.6, 0.88), 1.0, 0.0, 3.0, (1, 0.95, 0.86), 42, 210),
     "windy": ((0.82, 0.84, 0.86), (0.48, 0.58, 0.72), 0.9, 0.0, 2.2, (1, 0.95, 0.9), 40, 210),
-    "storm": ((0.42, 0.44, 0.48), (0.18, 0.2, 0.25), 0.7, 0.0, 0.7, (0.8, 0.85, 1.0), 40, 210),
+    "storm": ((0.52, 0.55, 0.6), (0.26, 0.29, 0.35), 1.0, 0.0, 1.2, (0.8, 0.85, 1.0), 40, 210),
 })
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -78,10 +78,10 @@ tower = empty("tower")
 
 for i in range(N + 1):  # floor slabs; the top floors are rings around the atrium
     z = i * FL
-    if i <= ATRIUM or i == N:
+    if i <= ATRIUM + 1 or i == N:
         span(SLAB, X0, X1, Y0, Y1, z - 0.25, z, parent=tower, bevel=0.04)
     else:
-        for a in ((X0, -6, Y0, Y1), (6, X1, Y0, Y1), (-6, 6, Y0, 6), (-6, 6, 18, Y1)):
+        for a in ((X0, -6, Y0, Y1), (6, X1, Y0, Y1), (-6, 6, 18, Y1)):
             span(SLAB, a[0], a[1], a[2], a[3], z - 0.25, z, parent=tower, bevel=0.04)
 span(CONC, -4, 4, 8, 16, 0, ATRIUM * FL, parent=tower, bevel=0.05)  # the core (lifts, stairs), stops below the atrium
 for x in (-12, -6, 0, 6, 12):  # columns at the back and front edge
@@ -171,6 +171,11 @@ def place_pistons(frame):
         rod.location, rod.scale = (0, 0, L * 0.72), (0.16, 0.16, L * 0.28)
 
 
+fill = light("AREA", (0, -45, 80), 14000, (1, 0.97, 0.92), 40)
+fill.rotation_euler = (math.pi / 2, 0, 0)  # faces +y, into the open front
+light("POINT", (0, 12, 82.5), 2500, (1, 0.85, 0.6), 2.0, tower)
+light("POINT", (0, 12, 50), 3000, (1, 0.9, 0.75), 4.0, tower)
+
 # People: two office workers on the top floor (seasick), visitors at the observatory railing later
 workers = [person("w1", (0.24, 0.3, 0.46), (-9, 10, (N - 1) * FL), yaw=0.3),
            person("w2", (0.5, 0.22, 0.2), (-7.5, 14, (N - 1) * FL), yaw=-0.4)]
@@ -195,12 +200,12 @@ span(GROUND, -600, 600, -600, 600, -0.4, 0, bevel=0)
 span(ROAD, -600, 600, -14, -6, -0.38, 0.02, bevel=0)
 span(ROAD, 20, 28, -600, 600, -0.38, 0.02, bevel=0)
 span(PARK, -60, -24, -60, -20, -0.38, 0.05, bevel=0)
-for i in range(70):
-    x, y = random.uniform(-260, 260), random.uniform(-200, 320)
-    if -40 < x < 40 and -40 < y < 50 or -16 < y < -4 or 18 < x < 30:
+for i in range(110):
+    x, y = random.uniform(-300, 300), random.uniform(-200, 360)
+    if (y < 60 and abs(x) < 110) or -16 < y < -4 or 18 < x < 30:
         continue
     w, d, h = random.uniform(10, 22), random.uniform(10, 22), random.uniform(12, 48) * (1.3 if y > 100 else 1.0)
-    span(random.choice(CITY), x, x + w, y, y + d, 0, h, bevel=0.3)
+    span(random.choice(CITY), x, x + w, y, y + d, 0, h, bevel=0.01)
 for i in range(16):  # park trees
     x, y = random.uniform(-58, -26), random.uniform(-58, -22)
     add("cylinder", mat("trunk", (0.3, 0.2, 0.12)), (x, y, 1.0), (0.3, 0.3, 1.0), vertices=8)
@@ -209,7 +214,7 @@ for i in range(16):  # park trees
 # ---------------------------------------------------------------------------------------------------------------
 # Wind: flat white streaks that fly past and around the tower
 # ---------------------------------------------------------------------------------------------------------------
-def streak(length=9.0, w=0.35):
+def streak(length=16.0, w=0.9):
     v = [(-length / 2, 0, -w / 2), (length / 2, 0, -w / 6), (length / 2, 0, w / 6), (-length / 2, 0, w / 2)]
     o = mesh("streak", v, [(0, 1, 2, 3)], WIND)
     o.location = (0, 0, -100)
@@ -217,7 +222,7 @@ def streak(length=9.0, w=0.35):
     return o
 
 
-streaks = [streak(random.uniform(7, 12)) for _ in range(26)]
+streaks = [streak(random.uniform(12, 22)) for _ in range(40)]
 _si = [0]
 
 
@@ -317,8 +322,8 @@ rock(T0["frame"], LAST("frame"), 3.2, 2.4)
 gusts(T0["frame"], LAST("frame"), 5)
 for i, t in enumerate(braces):
     pop(t, F("frame", 0.6 + 0.22 * i), 6)
-glow(BRACE, F("frame", 0.6), F("frame", 4.2), (0.36, 0.38, 0.42))
-wobble(F("frame", 4.6), LAST("frame"))
+glow(BRACE, F("frame", 0.6), F("frame", 4.2), (0.75, 0.22, 0.08))
+wobble(F("frame", 3.8), LAST("frame"))
 cam.move(T0["frame"], F("frame", 4.0), ((-34, -70, 40), (0, 12, 52), 26), ((-22, -62, 70), (0, 12, 74), 30), 11)
 cam.move(F("frame", 4.0), LAST("frame"), ((-22, -62, 70), (0, 12, 74), 30), ((-8, -34, 92), (-7, 12, 92), 30), 6)
 
@@ -342,7 +347,7 @@ cam.move(T0["notch"], LAST("notch"), ((-70, -70, 125), (0, 12, 70), 30), ((-30, 
 sky(T0["ball"], "storm")
 for o in ball_parts:
     pop(o, F("ball", 0.5), 8)
-glow(BALL, F("ball", 3.1), F("ball", 5.8), (0.5, 0.52, 0.55))
+glow(BALL, F("ball", 3.1), F("ball", 5.8), (0.62, 0.64, 0.68))
 rock(T0["ball"], F("ball", 5.0), 3.0, 2.6)
 rock(F("ball", 5.0), LAST("ball"), 2.6, 0.9)
 ball_swing(F("ball", 0.5), LAST("ball"), 2.5, 3.2)
@@ -364,7 +369,7 @@ cam.move(T0["absorb"], LAST("absorb"), ((10, -24, 82), (0, 12, 83), 24), ((-6, -
 # 6 taipei: the real one. The ball turns gold; visitors at a railing watch it; pull back to the tower riding out the storm
 sky(T0["taipei"], "storm")
 gold = bsdf(BALL)
-for f, c, m in ((T0["taipei"] - 1, (0.5, 0.52, 0.55), 0.8), (T0["taipei"], (0.95, 0.68, 0.18), 0.9)):
+for f, c, m in ((T0["taipei"] - 1, (0.62, 0.64, 0.68), 0.45), (T0["taipei"], (0.95, 0.68, 0.18), 0.6)):
     key(gold.inputs["Base Color"], "default_value", f, (*c, 1), "CONSTANT")
     key(gold.inputs["Metallic"], "default_value", f, m, "CONSTANT")
 for v in visitors + [{"root": rail}]:
