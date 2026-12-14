@@ -1,1 +1,1 @@
-{"script": "studio/blender/plague_people.py", "name": "plague-people", "full": true, "end": 2213, "machines": 117, "samples": 16, "res": 1080, "fps": 30}
+{"script": "studio/blender/firehole.py", "name": "firehole", "full": false, "preview_frames": [30, 150, 280, 400, 560, 700, 900, 1100, 1250, 1360, 1430, 1600], "samples": 16, "res": 1080, "fps": 30}
