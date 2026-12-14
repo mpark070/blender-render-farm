@@ -203,7 +203,8 @@ for i in range(70):
     span(random.choice(CITY), x, x + w, y, y + d, 0, h, bevel=0.3)
 for i in range(16):  # park trees
     x, y = random.uniform(-58, -26), random.uniform(-58, -22)
-    add("uv_sphere", PARK, (x, y, 4.5), (2.4, 2.4, 2.8), segments=14, ring_count=8)
+    add("cylinder", mat("trunk", (0.3, 0.2, 0.12)), (x, y, 1.0), (0.3, 0.3, 1.0), vertices=8)
+    add("uv_sphere", PARK, (x, y, 4.0), (2.4, 2.4, 2.8), segments=14, ring_count=8)
 
 # ---------------------------------------------------------------------------------------------------------------
 # Wind: flat white streaks that fly past and around the tower
