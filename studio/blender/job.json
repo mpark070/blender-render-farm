@@ -1,1 +1,1 @@
-{"script": "studio/blender/sway.py", "name": "sway", "full": false, "preview_frames": [2, 100, 190, 200, 330, 410, 425, 540, 645, 660, 800, 935, 945, 1050, 1150, 1165, 1280, 1400, 1495, 1510, 1650], "samples": 8, "res": 1080, "fps": 30}
+{"script": "studio/blender/sway.py", "name": "sway-motion", "full": true, "start": 1, "end": 1653, "machines": 10, "samples": 6, "res": 540, "fps": 30}

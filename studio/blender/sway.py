@@ -84,8 +84,8 @@ for i in range(N + 1):  # floor slabs; the top floors are rings around the atriu
         for a in ((X0, -6, Y0, Y1), (6, X1, Y0, Y1), (-6, 6, 18, Y1)):
             span(SLAB, a[0], a[1], a[2], a[3], z - 0.25, z, parent=tower, bevel=0.04)
 span(CONC, -4, 4, 8, 16, 0, ATRIUM * FL, parent=tower, bevel=0.05)  # the core (lifts, stairs), stops below the atrium
-for x in (-12, -6, 0, 6, 12):  # columns at the back and front edge
-    for y in (0.4, Y1 - 0.4):
+for x in (-12, -6, 0, 6, 12):  # columns at the back and front edge (none mid-front: it would cut through the ball)
+    for y in ((0.4, Y1 - 0.4) if x else (Y1 - 0.4,)):
         span(STEEL, x - 0.35, x + 0.35, y - 0.35, y + 0.35, 0, H, parent=tower, bevel=0.03)
 for y in (6, 12, 18):  # and along the sides
     for x in (X0 + 0.4, X1 - 0.4):
