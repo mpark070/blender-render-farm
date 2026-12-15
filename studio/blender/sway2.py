@@ -17,10 +17,9 @@ import clay  # noqa: E402
 from clay import F, LAST, T0, Sky, add, bsdf, empty, finish, hide, key, light, mat, mesh, person, pop, pose, revolve, show, yaw_to  # noqa: E402
 
 # ---- Timeline: seconds per line (voice + a breath), and where each line cuts to its next shot ----
-DUR = [("hook", 4.4), ("storm", 4.2), ("frame", 3.2), ("notch", 7.2), ("ball", 5.4), ("absorb", 5.2), ("taipei", 7.6), ("cta", 4.6)]
-CUTS = {"hook": [2.2], "storm": [2.2], "frame": [1.6], "notch": [1.6, 5.0], "ball": [1.6, 3.6], "absorb": [1.9, 3.8],
-        "taipei": [1.5, 3.6, 5.4], "cta": [2.3]}
-LEAN_LEFT = 2.2  # seconds into "ball" when the voice says "leans left"
+DUR = [("hook", 4.37), ("storm", 3.93), ("frame", 2.80), ("notch", 7.27), ("ball", 4.77), ("absorb", 4.70), ("taipei", 6.87), ("cta", 3.40)]
+CUTS = {"hook": [2.3], "storm": [2.4], "frame": [1.65], "notch": [2.0, 4.1, 5.45], "ball": [1.4, 3.0], "absorb": [2.0, 3.85],
+        "taipei": [2.0, 3.55, 5.0], "cta": [1.7]}
 LENGTH = clay.setup(DUR, seed=8)
 scn, FPS = clay.scn, clay.FPS
 scn.cycles.sample_clamp_indirect = 4.0
@@ -119,7 +118,7 @@ CABLE = mat("cable", (0.4, 0.41, 0.44), rough=0.3, metal=1.0, bump=0, sss=0)
 DESK = mat("desk", (0.42, 0.26, 0.14), rough=0.5, bump=0, sss=0)
 LAMP = mat("lamp", (1.0, 0.78, 0.5), emit=5, bump=0)
 CURTAIN = grid("curtain", (0.26, 0.46, 0.6), (0.45, 0.66, 0.76), (0.07, 0.08, 0.09), 3.0, 3.2, 0.14, rough=0.12, metal=0.6, far=False)
-JADE = grid("jade", (0.14, 0.46, 0.42), (0.28, 0.66, 0.58), (0.06, 0.2, 0.19), 2.6, 4.25, 0.24, rough=0.14, metal=0.6, dist=9000)
+JADE = grid("jade", (0.14, 0.46, 0.42), (0.28, 0.66, 0.58), (0.06, 0.2, 0.19), 5.0, 4.2, 0.4, rough=0.14, metal=0.6, dist=9000)
 JADE2 = haze(mat("jade_trim", (0.5, 0.62, 0.56), rough=0.3, metal=0.8, bump=0, sss=0), 9000)
 CITY = [grid("city0", (0.06, 0.09, 0.12), (0.14, 0.17, 0.2), (0.55, 0.5, 0.44), 3.4, 3.4, 0.75),
         grid("city1", (0.05, 0.07, 0.1), (0.75, 0.5, 0.24), (0.36, 0.33, 0.32), 4.0, 3.6, 0.9, bias=-0.85),
@@ -143,9 +142,9 @@ BALL_GLOW, PISTON_GLOW, BRACE_GLOW, NOTCH_GLOW = rim_glow(GOLD, ball=True), rim_
 # ---------------------------------------------------------------------------------------------------------------
 AZ = -52
 sky = Sky({  # horizon, zenith, strength, stars, sun energy, sun colour, elevation, azimuth, haze
-    "dusk": ((1.0, 0.6, 0.34), (0.2, 0.34, 0.6), 1.0, 0.0, 6.5, (1, 0.72, 0.44), 15, AZ, (0.85, 0.6, 0.45, 1)),
-    "storm": ((0.62, 0.5, 0.44), (0.2, 0.25, 0.34), 1.0, 0.0, 5.5, (1, 0.74, 0.5), 15, AZ, (0.42, 0.38, 0.38, 1)),
-    "black": ((0.5, 0.44, 0.44), (0.13, 0.17, 0.25), 1.0, 0.0, 4.5, (1, 0.76, 0.58), 15, AZ, (0.24, 0.24, 0.27, 1)),
+    "dusk": ((1.0, 0.6, 0.34), (0.2, 0.34, 0.6), 1.0, 0.0, 9.0, (1, 0.72, 0.44), 15, AZ, (0.85, 0.6, 0.45, 1)),
+    "storm": ((0.62, 0.5, 0.44), (0.2, 0.25, 0.34), 1.0, 0.0, 8.0, (1, 0.74, 0.5), 15, AZ, (0.42, 0.38, 0.38, 1)),
+    "black": ((0.5, 0.44, 0.44), (0.13, 0.17, 0.25), 1.0, 0.0, 6.5, (1, 0.76, 0.58), 15, AZ, (0.24, 0.24, 0.27, 1)),
 })
 sky.sun.data.angle = math.radians(1.2)
 sky.extra = [(s, "default_value", 8) for s in hazed]
@@ -304,7 +303,7 @@ for k in range(8):
     rod = add("cylinder", STEEL, (0, 0, 0), (0.2, 0.2, 1), parent=p, vertices=16)
     add("cylinder", STEEL, (7.0 * math.cos(a), 12 + 7.0 * math.sin(a), 0.12), (0.8, 0.8, 0.12), parent=dampers, vertices=24)
     pistons.append((a, p, outer, rod))
-for x, y, e in ((-6.5, 1.5, 5200), (6.5, 3, 2600)):  # two warm spots on the ball; the room stays dark
+for x, y, e in ((-6.5, 1.5, 11000), (6.5, 3, 6000)):  # two warm spots on the ball; the room stays dark
     sp = light("SPOT", (x, y, 14.5), e, (1, 0.84, 0.6), 0.5, top)
     sp.data.spot_size, sp.data.spot_blend = math.radians(62), 0.6
     sp.rotation_euler = (Vector((0, 12, 7.0)) - Vector((x, y, 14.5))).to_track_quat("-Z", "Y").to_euler()
@@ -340,8 +339,8 @@ NT = 5.5
 plain, notched = chain("plain", TWIN - GAP, 12), chain("notched", TWIN + GAP, 12)
 chips = []
 for k in range(NS):
-    loft("plain", [(-0.6, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
-    loft("notched", [(-0.6, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
+    loft("plain", [(-0.6, plan(W - 0.12, 0)), (0, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
+    loft("notched", [(-0.6, plan(W - 0.12, NT)), (0, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
     beam("edges", [((sx * a, sy * b, -0.4), (sx * a, sy * b, SEG)) for sx in (-1, 1) for sy in (-1, 1)
                    for a, b in ((W, W - NT), (W - NT, W))], 0.3, EDGE, notched[k])  # the notch stays outlined so it reads far away
     for sx in (-1, 1):
@@ -567,7 +566,7 @@ hk, st, fr, no, ba, ab, ta, ct = (shots(k) for k in ("hook", "storm", "frame", "
 for k, n in (("hook", "storm"), ("storm", "storm"), ("frame", "storm"), ("notch", "dusk"), ("ball", "black"), ("absorb", "black"),
              ("taipei", "dusk"), ("cta", "storm")):
     sky(T0[k], n)
-sky(no[2][0], "black")
+sky(no[3][0], "black")
 sky(ta[1][0], "storm")
 
 Z = FLOOR_Z
@@ -579,7 +578,7 @@ shoot(hk[1], ((TP - 120, -560, 250), (TP, 0, 300), 34), ((TP - 70, -330, 345), (
 gusts(*hk[1], TP, 2, 14, zr=(180, 480), ys=(80, 260), reach=330, size=2.2)
 # 2 storm: the tower leans far off its upright outline; then the people inside it
 sway(st[0], 11, 13, left=0.5)
-shoot(st[0], ((-34, -150, 10), (0, 12, 54), 33), ((-26, -138, 14), (0, 12, 56), 33))
+shoot(st[0], ((-34, -150, 10), (0, 12, 56), 38), ((-26, -138, 14), (0, 12, 60), 40))
 gusts(*st[0], 0, 2)
 sway(st[1], 13, 13, left=0.2, t=1.7)
 shoot(st[1], ((0.5, -3.4, 72.1), (0.4, 4, 71.5), 27), ((0.5, -2.2, 72.0), (0.4, 4, 71.5), 27), track=0.85, stop=8)
@@ -596,7 +595,7 @@ sway(fr[0], 12, 9, left=0.3)
 for i, b in enumerate(braces):
     pop(b, fr[0][0] + 4 + 5 * i, 5)
 glow(BRACE_GLOW, fr[0][0] + 2, fr[0][1], 1.6)
-shoot(fr[0], ((40, -105, 22), (0, 12, 44), 30), ((24, -92, 58), (0, 12, 60), 30))
+shoot(fr[0], ((40, -105, 22), (0, 12, 46), 32), ((24, -92, 58), (0, 12, 60), 30))
 gusts(*fr[0], 0, 3)
 sway(fr[1], 8.5, 8.5, left=0.35)
 shoot(fr[1], ((-22, -74, 70), (0, 12, 78), 30), ((-16, -66, 72), (0, 12, 79), 30))
@@ -608,14 +607,17 @@ for k, r in chips:
     key(r, "scale", f + 8, Vector((0.001, 0.001, 1)), "CONSTANT")
 glow(NOTCH_GLOW, no[0][0], no[0][1], 2.4)
 shoot(no[0], ((TWIN + GAP - 62, -58, 122), (TWIN + GAP, 8, 66), 34), ((TWIN + GAP - 48, -62, 112), (TWIN + GAP, 8, 66), 34))
-sway(no[1], 12, 12, left=0.5, into=tw_p)
-sway(no[1], 7.2, 7.2, left=0.5, into=tw_n)  # 40% less, the wind-tunnel figure
-shoot(no[1], ((TWIN, -190, 34), (TWIN, 12, 52), 35), ((TWIN, -172, 40), (TWIN, 12, 53), 35))
+pair = (no[1][0], no[2][1])
+sway(pair, 12, 12, left=0.5, into=tw_p)
+sway(pair, 7.2, 7.2, left=0.5, into=tw_n)  # 40% less, the wind-tunnel figure
+shoot(no[1], ((TWIN, -190, 34), (TWIN, 12, 54), 36), ((TWIN, -178, 40), (TWIN, 12, 55), 36))
+shoot(no[2], ((TWIN, -150, 62), (TWIN, 12, 74), 36), ((TWIN, -140, 66), (TWIN, 12, 76), 36))  # punch in on the tops
 gusts(*no[1], TWIN, 2)
-sway(no[2], 12, 14, left=0.35, into=tw_n)
-sway(no[2], 15, 17, left=0.35, into=tw_p)
-shoot(no[2], ((TWIN + GAP + 26, -112, 7), (TWIN + GAP - 2, 12, 58), 30), ((TWIN + GAP + 18, -100, 8), (TWIN + GAP - 2, 12, 60), 30), shake=0.12)
-gusts(*no[2], TWIN, 1, 12)
+gusts(*no[2], TWIN, 2)
+sway(no[3], 12, 14, left=0.35, into=tw_n)
+sway(no[3], 15, 17, left=0.35, into=tw_p)
+shoot(no[3], ((TWIN + GAP + 26, -112, 7), (TWIN + GAP - 2, 12, 58), 30), ((TWIN + GAP + 18, -100, 8), (TWIN + GAP - 2, 12, 60), 30), shake=0.12)
+gusts(*no[3], TWIN, 1, 12)
 # 5 ball: it lands in the top of the tower; then tower and ball against each other, with arrows
 sway(ba[0], 5, 7, left=0.4)
 for f in range(ba[0][0], ba[0][1] + 1):
@@ -624,12 +626,13 @@ for f, dz in ((1, 0), (ba[0][0], 26), (ba[0][0] + 9, 0), (ba[0][0] + 12, 0.7), (
     key(rig, "location", f, Vector((0, 0, dz)), "CONSTANT" if f == 1 else "LINEAR")
 glow(BALL_GLOW, ba[0][0] + 9, ba[0][1], 5)
 shoot(ba[0], ((-5, -12, Z + 5), (0, 12, Z + 8.6), 28), ((-2, -8, Z + 5.6), (0, 12, Z + 7.6), 28), track=0.8, stop=8)
-sway(ba[1], 11, 11, left=LEAN_LEFT + 0.25 - CUTS["ball"][0])
-sway(ba[2], 11, 5, left=LEAN_LEFT + 0.25 + PERIOD - CUTS["ball"][1])
-against(ba[1], 2.3)
-against(ba[2], 2.3)
-shoot(ba[1], ((-4, -68, 82), (0, 12, 89), 29), ((-2, -62, 83), (0, 12, 89), 29))
-shoot(ba[2], ((2, -13, Z + 4.5), (0, 12, Z + 8), 25), ((1, -10, Z + 5), (0, 12, Z + 8), 25), track=0.5)
+for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball swings right ... pulls it back
+    t = (f - T0["ball"]) / FPS
+    tilt[f] = -12 * smooth((t - 1.4) / 0.8) + 12.6 * smooth((t - 3.85) / 0.8)
+    ball[f] = (-5 * smooth((t - 1.5) / 0.7) + 31 * smooth((t - 2.95) / 0.75) - 22 * smooth((t - 4.0) / 0.8), 0.0)
+shoot(ba[1], ((-4, -72, 82), (0, 12, 88), 29), ((-2, -66, 83), (0, 12, 88), 29))
+shoot(ba[2], ((0, -40, 85), (-1, 12, 89), 29), ((1, -36, 86), (0, 12, 89), 29))
+gusts(*ba[2], 0, 2, zr=(70, 125))
 gusts(*ba[1], 0, 2, zr=(70, 125))
 # 6 absorb: the ball runs wild; red pistons grab it and the swing dies; the tower settles on its outline
 wild(ab[0], start=0.3, big=32, deep=9)
@@ -670,9 +673,9 @@ on(width_bar, ta[1])
 on(marker, hk[1])
 for s, df in ((1.0, 0), (1.25, 10), (1.0, 20), (1.25, 30), (1.0, 40)):
     key(ringo, "scale", hk[1][0] + df, Vector((s, s, s)))
-on(ghosts[0], st[0], fr[1], ba[1], ab[2])
-on(ghosts[-1], no[1])
-on(ghosts[1], no[1], no[2])
+on(ghosts[0], st[0], fr[1], ba[1], ba[2], ab[2])
+on(ghosts[-1], no[1], no[2])
+on(ghosts[1], *no[1:])
 for p in workers:
     on(p["root"], st[1])
 for b in braces:  # the frame stays for the rest of the rounds, but not where it would cross the open ball room
@@ -706,12 +709,12 @@ for (a, p, outer, rod), t in zip(pistons, tracks):
 la, lb, sa, sb = {}, {}, {}, {}
 OFF = Vector((0.001,) * 3)
 for f in tilt:
-    vis = ba[1][0] <= f <= ba[1][1]
-    sgn, size = (1 if tilt[f] >= 0 else -1), 0.35 + 0.65 * abs(tilt[f]) / 11
+    vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
-    la[f], sa[f] = Vector((x + sgn * 2, -2, z + 5.0)), Vector((sgn * 10 * size, 1, 8 * size)) if vis else OFF
-    lb[f] = Vector((bx + CABLE_L * math.sin(b) - sgn, -2, bz - CABLE_L * math.cos(b) - 5.2))
-    sb[f] = Vector((-sgn * 11 * size, 1, 7 * size)) if vis else OFF
+    k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
+    la[f], sa[f] = Vector((x - 2, -2, z + 5.0)), Vector((10 * k, 1, 8 * abs(k))) if vis and k < -0.15 else OFF
+    lb[f] = Vector((bx + CABLE_L * math.sin(b) + 1, -2, bz - CABLE_L * math.cos(b) - 5.0))
+    sb[f] = Vector((10 * kb, 1, 8 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
     o = arrow(m)
     bulk(o, "location", l)
