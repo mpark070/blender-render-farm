@@ -118,7 +118,7 @@ CABLE = mat("cable", (0.4, 0.41, 0.44), rough=0.3, metal=1.0, bump=0, sss=0)
 DESK = mat("desk", (0.42, 0.26, 0.14), rough=0.5, bump=0, sss=0)
 LAMP = mat("lamp", (1.0, 0.78, 0.5), emit=5, bump=0)
 CURTAIN = grid("curtain", (0.26, 0.46, 0.6), (0.45, 0.66, 0.76), (0.07, 0.08, 0.09), 3.0, 3.2, 0.14, rough=0.12, metal=0.6, far=False)
-JADE = grid("jade", (0.14, 0.46, 0.42), (0.28, 0.66, 0.58), (0.06, 0.2, 0.19), 5.0, 4.2, 0.4, rough=0.14, metal=0.6, dist=9000)
+JADE = grid("jade", (0.03, 0.24, 0.24), (0.12, 0.46, 0.42), (0.03, 0.12, 0.12), 5.0, 4.2, 0.4, rough=0.1, metal=0.75, dist=9000)
 JADE2 = haze(mat("jade_trim", (0.5, 0.62, 0.56), rough=0.3, metal=0.8, bump=0, sss=0), 9000)
 CITY = [grid("city0", (0.06, 0.09, 0.12), (0.14, 0.17, 0.2), (0.55, 0.5, 0.44), 3.4, 3.4, 0.75),
         grid("city1", (0.05, 0.07, 0.1), (0.75, 0.5, 0.24), (0.36, 0.33, 0.32), 4.0, 3.6, 0.9, bias=-0.85),
@@ -581,7 +581,7 @@ shoot(hk[1], ((TP - 120, -560, 250), (TP, 0, 300), 34), ((TP - 70, -330, 345), (
 gusts(*hk[1], TP, 2, 14, zr=(180, 480), ys=(80, 260), reach=330, size=2.2)
 # 2 storm: the tower leans far off its upright outline; then the people inside it
 sway(st[0], 11, 13, left=0.5)
-shoot(st[0], ((-34, -150, 10), (0, 12, 56), 38), ((-26, -138, 14), (0, 12, 60), 40))
+shoot(st[0], ((-34, -150, 10), (0, 12, 70), 36), ((-26, -138, 14), (0, 12, 73), 37))
 gusts(*st[0], 0, 2)
 sway(st[1], 13, 13, left=0.2, t=1.7)
 shoot(st[1], ((0.4, 0.1, 71.8), (0.35, 4, 71.5), 27), ((0.4, 0.5, 71.8), (0.35, 4, 71.5), 27), track=0.85, stop=8)
@@ -598,7 +598,7 @@ sway(fr[0], 12, 9, left=0.3)
 for i, b in enumerate(braces):
     pop(b, fr[0][0] + 4 + 5 * i, 5)
 glow(BRACE_GLOW, fr[0][0] + 2, fr[0][1], 1.6)
-shoot(fr[0], ((40, -105, 22), (0, 12, 46), 32), ((24, -92, 58), (0, 12, 60), 30))
+shoot(fr[0], ((40, -112, 22), (0, 12, 62), 31), ((24, -98, 50), (0, 12, 70), 30))
 gusts(*fr[0], 0, 3)
 sway(fr[1], 8.5, 8.5, left=0.35)
 shoot(fr[1], ((-22, -74, 70), (0, 12, 78), 30), ((-16, -66, 72), (0, 12, 79), 30))
@@ -609,7 +609,7 @@ for k, r in chips:
     key(r, "scale", f, Vector((1, 1, 1)), "BEZIER")
     key(r, "scale", f + 8, Vector((0.001, 0.001, 1)), "CONSTANT")
 glow(NOTCH_GLOW, no[0][0], no[0][1], 2.4)
-shoot(no[0], ((TWIN + GAP - 62, -58, 122), (TWIN + GAP, 8, 66), 34), ((TWIN + GAP - 48, -62, 112), (TWIN + GAP, 8, 66), 34))
+shoot(no[0], ((TWIN + GAP - 62, -62, 122), (TWIN + GAP, 8, 76), 32), ((TWIN + GAP - 48, -66, 112), (TWIN + GAP, 8, 76), 32))
 pair = (no[1][0], no[2][1])
 sway(pair, 12, 12, left=0.5, into=tw_p)
 sway(pair, 7.2, 7.2, left=0.5, into=tw_n)  # 40% less, the wind-tunnel figure
@@ -652,7 +652,7 @@ against(ab[2], 1.5)
 shoot(ab[2], ((-28, -112, 40), (0, 12, 62), 33), ((-18, -84, 60), (0, 12, 72), 33))
 gusts(*ab[2], 0, 2)
 # 7 taipei: the real tower; its ball, measured; its visitors
-shoot(ta[0], ((TP - 210, -330, 40), (TP, 0, 215), 25), ((TP - 60, -350, 50), (TP, 0, 238), 26))
+shoot(ta[0], ((TP - 210, -330, 40), (TP, 0, 285), 23), ((TP - 60, -350, 50), (TP, 0, 305), 24))
 for (f0, f1), side, deep in zip(ta[1:], (0, 15), (2, 0)):
     for f in range(f0, f1 + 1):
         s = math.sin(2 * math.pi * (f - ta[1][0]) / FPS / PERIOD)
