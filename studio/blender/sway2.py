@@ -366,8 +366,8 @@ NT = 5.5
 plain, notched = chain("plain", TWIN - GAP, 12), chain("notched", TWIN + GAP, 12)
 chips = []
 for k in range(NS):
-    loft("plain", [(-1.5, plan(W - 0.12, 0)), (0, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
-    loft("notched", [(-1.5, plan(W - 0.12, NT)), (0, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
+    loft("plain", [(-1.5, plan(W - 0.02, 0)), (0, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
+    loft("notched", [(-1.5, plan(W - 0.02, NT)), (0, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
     beam("edges", [((sx * a, sy * b, -0.4), (sx * a, sy * b, SEG)) for sx in (-1, 1) for sy in (-1, 1)
                    for a, b in ((W, W - NT), (W - NT, W))], 0.3, EDGE, notched[k])  # the notch stays outlined so it reads far away
     for sx in (-1, 1):
