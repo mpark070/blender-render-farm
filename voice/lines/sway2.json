@@ -1,0 +1,62 @@
+[
+ [
+  "hook",
+  "There's a six hundred and sixty ton steel ball hanging inside this skyscraper! Here's why.",
+  [
+   "ball"
+  ]
+ ],
+ [
+  "storm",
+  "In a storm, a tower this tall sways... enough to make people seasick.",
+  [
+   "sways",
+   "seasick"
+  ]
+ ],
+ [
+  "frame",
+  "You try a stiffer steel frame. But it still sways!",
+  [
+   "sways"
+  ]
+ ],
+ [
+  "notch",
+  "You try notched corners. In wind tunnel tests, that cut crosswind sway by up to forty percent! But big storms still win.",
+  [
+   "notched",
+   "sway"
+  ]
+ ],
+ [
+  "ball",
+  "So you hang the ball! The tower leans left... the ball swings right, and pulls it back.",
+  [
+   "leans"
+  ]
+ ],
+ [
+  "absorb",
+  "But now the ball swings wildly! So hydraulic dampers grab it... and calm it down.",
+  [
+   "dampers"
+  ]
+ ],
+ [
+  "taipei",
+  "This is real! Taipei one oh one's ball is eighteen feet wide, weighs six hundred and sixty tons, and visitors can go up and see it.",
+  [
+   "visitors"
+  ]
+ ],
+ [
+  "cta",
+  "Would you stand next to it in a typhoon? Comment sway... or nope!",
+  [
+   "sway",
+   "nope",
+   "typhoon"
+  ]
+ ]
+]

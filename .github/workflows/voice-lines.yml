@@ -14,14 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [sway-fix]
+        script: [sway2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: pip install -q soundfile numpy chatterbox-tts faster-whisper
-      - run: mkdir out && python voice/lines.py voice/lines/${{ matrix.script }}.json out
+      - run: mkdir out && python voice/lines.py voice/lines/${{ matrix.script }}.json out 1.15
       - name: sample (all lines, 0.4 s apart, mastered)
         run: |
           for f in $(python -c "import json;print(' '.join(i for i,_ in json.load(open('voice/lines/${{ matrix.script }}.json'))))"); do

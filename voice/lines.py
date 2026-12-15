@@ -30,12 +30,14 @@ def score(wav, text):
 
 
 index, report = {}, []
-for lid, text in lines:
+for lid, text, *must in lines:  # optional 3rd item: words that must be heard clearly, e.g. ["sway"]
+    need = must[0] if must else []
     best = None
-    for take in range(TAKES):
+    for take in range(TAKES + 2 * bool(need)):
         torch.manual_seed(100 + take)
         wav = tts.generate(text, audio_prompt_path="voice/refs/am_onyx.wav", temperature=0.7).squeeze(0).numpy()
         s, heard = score(wav, text)
+        s -= 0.15 * sum(w not in words(heard) for w in need)
         report.append(f"{lid} take {take}: {s:.3f} | {heard.strip()}")
         if best is None or s > best[0]:
             best = (s, wav, take)
