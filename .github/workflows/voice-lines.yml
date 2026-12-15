@@ -24,7 +24,7 @@ jobs:
       - run: mkdir out && python voice/lines.py voice/lines/${{ matrix.script }}.json out 1.15
       - name: sample (all lines, 0.4 s apart, mastered)
         run: |
-          for f in $(python -c "import json;print(' '.join(i for i,_ in json.load(open('voice/lines/${{ matrix.script }}.json'))))"); do
+          for f in $(python -c "import json;print(' '.join(i[0] for i in json.load(open('voice/lines/${{ matrix.script }}.json'))))"); do
             echo "file 'out/$f.wav'"; echo "file 'gap.wav'"; done > list.txt
           ffmpeg -v error -f lavfi -i anullsrc=r=24000:cl=mono -t 0.4 gap.wav
           ffmpeg -v error -f concat -safe 0 -i list.txt -ar 24000 -ac 1 all.wav && bash voice/master.sh all.wav out/${{ matrix.script }}-sample.mp3
