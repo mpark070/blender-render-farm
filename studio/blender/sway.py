@@ -350,15 +350,15 @@ for o in ball_parts:
 glow(BALL, F("ball", 3.1), F("ball", 5.8), (0.62, 0.64, 0.68))
 rock(T0["ball"], F("ball", 5.0), 3.0, 2.6)
 rock(F("ball", 5.0), LAST("ball"), 2.6, 0.9)
-ball_swing(F("ball", 0.5), LAST("ball"), 2.5, 3.2)
+ball_swing(F("ball", 0.5), LAST("ball"), 4.5, 5.0)
 gusts(T0["ball"], LAST("ball"), 4, 24, zr=(60, 100))
 cam.move(T0["ball"], LAST("ball"), ((-12, -30, 86), (0, 12, 85), 24), ((7, -31, 89), (0, 12, 85), 24), 8)
 
 # 5 absorb: the ball keeps swinging on its own; shock absorbers pop in around it, the swing dies away
 sky(T0["absorb"], "storm")
 rock(T0["absorb"], LAST("absorb"), 0.9, 0.25)
-ball_swing(T0["absorb"], F("absorb", 2.8), 3.2, 3.2, extra=9.0)
-ball_swing(F("absorb", 2.8), LAST("absorb"), 3.2, 2.0, extra=9.0, decay=4.0)
+ball_swing(T0["absorb"], F("absorb", 2.8), 5.0, 5.0, extra=9.0)
+ball_swing(F("absorb", 2.8), LAST("absorb"), 5.0, 2.4, extra=9.0, decay=4.0)
 pop(dampers, F("absorb", 2.6), 8)
 frame_on.update(dampers=True, **{"from": T0["absorb"]})
 glow(PISTON, F("absorb", 2.8), F("absorb", 4.8), (0.3, 0.32, 0.36))
