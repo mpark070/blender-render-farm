@@ -119,7 +119,7 @@ DESK = mat("desk", (0.42, 0.26, 0.14), rough=0.5, bump=0, sss=0)
 LAMP = mat("lamp", (1.0, 0.78, 0.5), emit=5, bump=0)
 CURTAIN = grid("curtain", (0.26, 0.46, 0.6), (0.45, 0.66, 0.76), (0.07, 0.08, 0.09), 3.0, 3.2, 0.14, rough=0.12, metal=0.6, far=False)
 JADE = grid("jade", (0.03, 0.24, 0.24), (0.12, 0.46, 0.42), (0.03, 0.12, 0.12), 5.0, 4.2, 0.4, rough=0.1, metal=0.75, dist=9000)
-def lit_windows(m, w, h, share=0.82, strength=2.2):
+def lit_windows(m, w, h, share=0.93, strength=0.8):
     """Light a random few of the panes from inside."""
     nt, b = m.node_tree, bsdf(m)
     tc, sep, plus, com, snap, noise, gt, mul = (nt.nodes.new("ShaderNode" + n) for n in (
@@ -137,7 +137,7 @@ def lit_windows(m, w, h, share=0.82, strength=2.2):
     nt.links.new(noise.outputs["Value"], gt.inputs[0])
     nt.links.new(gt.outputs[0], mul.inputs[0])
     nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
-    b.inputs["Emission Color"].default_value = (1, 0.7, 0.32, 1)
+    b.inputs["Emission Color"].default_value = (1, 0.5, 0.14, 1)
 
 
 lit_windows(JADE, 5.0, 4.2)
@@ -344,7 +344,7 @@ workers = [person("w1", (0.16, 0.26, 0.5), (-0.65, 3.9, 2 * FL), yaw=math.pi - 0
            person("w3", (0.75, 0.7, 0.6), (1.35, 4.0, 2 * FL), yaw=math.pi + 0.4, skin=WORK_SKIN[2])]
 for p in workers:
     p["root"].parent = tower[4]
-    add("uv_sphere", mat("mouth", (0.12, 0.02, 0.02), bump=0), (0, 0.118, 1.545 - clay.HIP), (0.034, 0.012, 0.02), parent=p["torso"], segments=16, ring_count=8)
+    add("uv_sphere", mat("mouth", (0.12, 0.02, 0.02), bump=0), (0, 0.118, 1.545 - clay.HIP), (0.02, 0.012, 0.03), parent=p["torso"], segments=16, ring_count=8)
 guests = empty("guests", parent=top)
 visitors = []
 for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.55)), (1.6, (0.6, 0.12, 0.2)), (2.7, (0.2, 0.42, 0.24)),
@@ -354,7 +354,7 @@ for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.
     visitors.append(v)
 boxes("rail", [(-8.4, 8.4, 4.4, 4.5, 1.02, 1.1), (-8.4, 8.4, 4.4, 4.5, 0.5, 0.55)] + [(x, x + 0.08, 4.4, 4.5, 0, 1.05) for x in range(-8, 9, 2)],
       STEEL, guests)
-BAR = BALL_R * 0.78  # the bar is nearer the lens than the ball, so this is where its ends meet the edges on screen
+BAR = BALL_R * 0.75  # the bar is nearer the lens than the ball, so this is where its ends meet the edges on screen
 width_bar = boxes("width", [(-BAR, BAR, -0.12, 0.12, -0.1, 0.1), (-BAR - 0.1, -BAR + 0.1, -0.12, 0.12, -0.7, 0.7),
                             (BAR - 0.1, BAR + 0.1, -0.12, 0.12, -0.7, 0.7)], GHOST, top, (0, 8.6, SEG - 0.4 - CABLE_L))
 
@@ -651,9 +651,9 @@ gusts(*no[3], 0, 1, 12, zr=(95, 130))
 sway(ba[0], 5, 7, left=0.4)
 for f in range(ba[0][0], ba[0][1] + 1):
     ball[f] = (-1.6 * tilt[f] * smooth((f - ba[0][0] - 10) / 20), 0.0)
-for f, dz in ((1, 0), (ba[0][0] - 1, 16), (ba[0][0], 26), (ba[0][0] + 9, 0), (ba[0][0] + 12, 0.7), (ba[0][0] + 15, 0)):
+for f, dz in ((1, 0), (ba[0][0] - 1, 16), (ba[0][0], 10), (ba[0][0] + 4, 0), (ba[0][0] + 7, 0.6), (ba[0][0] + 10, 0)):
     key(rig, "location", f, Vector((0, 0, dz)), "CONSTANT" if f == 1 else "LINEAR")
-glow(BALL_GLOW, ba[0][0] + 9, ba[0][1], 5)
+glow(BALL_GLOW, ba[0][0] + 4, ba[0][1], 5)
 shoot(ba[0], ((-5, -12, Z + 5), (0, 12, Z + 8.6), 28), ((-2, -8, Z + 5.6), (0, 12, Z + 7.6), 28), track=0.8, stop=8)
 for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball swings right ... pulls it back
     t = (f - T0["ball"]) / FPS
@@ -746,7 +746,7 @@ for f in tilt:
     vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
     k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
-    la[f], sa[f] = Vector((x - 2.5 * k, -3, z - 3.6)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
+    la[f], sa[f] = Vector((x - 1.7 * k, -3, z - 3.6)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
     lb[f] = Vector((bx + CABLE_L * math.sin(b) - 2 * kb, -3, bz - CABLE_L * math.cos(b) - 6.0))
     sb[f] = Vector((5 * kb, 1, 5 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
