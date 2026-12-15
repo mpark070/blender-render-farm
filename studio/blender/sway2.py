@@ -17,9 +17,9 @@ import clay  # noqa: E402
 from clay import F, LAST, T0, Sky, add, bsdf, empty, finish, hide, key, light, mat, mesh, person, pop, pose, revolve, show, yaw_to  # noqa: E402
 
 # ---- Timeline: seconds per line (voice + a breath), and where each line cuts to its next shot ----
-DUR = [("hook", 4.37), ("storm", 3.93), ("frame", 2.80), ("notch", 7.27), ("ball", 4.77), ("absorb", 4.70), ("taipei", 6.87), ("cta", 3.40)]
-CUTS = {"hook": [2.3], "storm": [2.4], "frame": [1.65], "notch": [2.0, 4.1, 5.45], "ball": [1.4, 3.0], "absorb": [2.0, 3.85],
-        "taipei": [2.0, 3.55, 5.0], "cta": [1.7]}
+DUR = [("hook", 4.37), ("storm", 3.80), ("frame", 2.80), ("notch", 6.70), ("ball", 4.33), ("absorb", 4.53), ("taipei", 4.87), ("cta", 3.23)]
+CUTS = {"hook": [2.3], "storm": [2.35], "frame": [1.6], "notch": [1.85, 4.25, 5.55], "ball": [1.25, 2.6], "absorb": [1.95, 3.7],
+        "taipei": [1.9, 3.35], "cta": [1.7]}
 LENGTH = clay.setup(DUR, seed=8)
 scn, FPS = clay.scn, clay.FPS
 scn.cycles.sample_clamp_indirect = 4.0
@@ -252,6 +252,9 @@ for k, sg in enumerate(tower):
         boxes("desks", [(x, x + 2.2, 6.2, 7.2, 2 * FL + 0.68, 2 * FL + 0.76) for x in (-4.6, -1.4, 1.8)]
               + [(x + dx, x + dx + 0.07, 6.3, 7.1, 2 * FL, 2 * FL + 0.7) for x in (-4.6, -1.4, 1.8) for dx in (0.05, 2.08)], DESK, sg)
         boxes("screens", [(x + 0.55, x + 1.65, 6.6, 6.64, 2 * FL + 0.9, 2 * FL + 1.55) for x in (-4.6, -1.4, 1.8)], SCREEN, sg)
+    if k == 4:
+        boxes("wall", [(-4.05, 4.05, 8.9, 9.0, 2 * FL, 3 * FL - 0.3)], mat("wall_paint", (0.07, 0.2, 0.26), rough=0.6, bump=0, sss=0), sg)
+        boxes("poster", [(-2.9, -0.9, 8.85, 8.9, 2 * FL + 1.3, 2 * FL + 2.5), (0.7, 2.9, 8.85, 8.9, 2 * FL + 1.3, 2 * FL + 2.5)], mat("poster", (0.9, 0.55, 0.2), bump=0, sss=0), sg)
     if desks:
         boxes("desks", desks, DESK, sg)
     if k < 5:
@@ -581,7 +584,7 @@ sway(st[0], 11, 13, left=0.5)
 shoot(st[0], ((-34, -150, 10), (0, 12, 56), 38), ((-26, -138, 14), (0, 12, 60), 40))
 gusts(*st[0], 0, 2)
 sway(st[1], 13, 13, left=0.2, t=1.7)
-shoot(st[1], ((0.5, -3.4, 72.1), (0.4, 4, 71.5), 27), ((0.5, -2.2, 72.0), (0.4, 4, 71.5), 27), track=0.85, stop=8)
+shoot(st[1], ((0.4, -2.6, 71.7), (0.3, 4, 71.5), 27), ((0.4, -1.6, 71.6), (0.3, 4, 71.5), 27), track=0.85, stop=8)
 for i, p in enumerate(workers):
     skin = bsdf(bpy.data.materials[f"skin{WORK_SKIN[i]}"]).inputs["Base Color"]
     key(skin, "default_value", st[1][0], (0.86, 0.62, 0.5, 1), "BEZIER")
@@ -614,24 +617,24 @@ shoot(no[1], ((TWIN, -190, 34), (TWIN, 12, 54), 36), ((TWIN, -178, 40), (TWIN, 1
 shoot(no[2], ((TWIN, -150, 62), (TWIN, 12, 74), 36), ((TWIN, -140, 66), (TWIN, 12, 76), 36))  # punch in on the tops
 gusts(*no[1], TWIN, 2)
 gusts(*no[2], TWIN, 2)
-sway(no[3], 12, 14, left=0.35, into=tw_n)
-sway(no[3], 15, 17, left=0.35, into=tw_p)
-shoot(no[3], ((TWIN + GAP + 26, -112, 7), (TWIN + GAP - 2, 12, 58), 30), ((TWIN + GAP + 18, -100, 8), (TWIN + GAP - 2, 12, 60), 30), shake=0.12)
-gusts(*no[3], TWIN, 1, 12)
+sway(no[3], 4, 4, left=0.4)  # a tease: the ball on its way down to the roof
+key(rig, "location", no[3][0], Vector((0, 0, 37)), "LINEAR")
+shoot(no[3], ((-5, -13, H + 5), (0, 12, H + 12), 29), ((-4, -12, H + 5), (0, 12, H + 11), 29))
+gusts(*no[3], 0, 1, 12, zr=(95, 130))
 # 5 ball: it lands in the top of the tower; then tower and ball against each other, with arrows
 sway(ba[0], 5, 7, left=0.4)
 for f in range(ba[0][0], ba[0][1] + 1):
     ball[f] = (-1.6 * tilt[f] * smooth((f - ba[0][0] - 10) / 20), 0.0)
-for f, dz in ((1, 0), (ba[0][0], 26), (ba[0][0] + 9, 0), (ba[0][0] + 12, 0.7), (ba[0][0] + 15, 0)):
+for f, dz in ((1, 0), (ba[0][0] - 1, 24), (ba[0][0], 26), (ba[0][0] + 9, 0), (ba[0][0] + 12, 0.7), (ba[0][0] + 15, 0)):
     key(rig, "location", f, Vector((0, 0, dz)), "CONSTANT" if f == 1 else "LINEAR")
 glow(BALL_GLOW, ba[0][0] + 9, ba[0][1], 5)
 shoot(ba[0], ((-5, -12, Z + 5), (0, 12, Z + 8.6), 28), ((-2, -8, Z + 5.6), (0, 12, Z + 7.6), 28), track=0.8, stop=8)
 for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball swings right ... pulls it back
     t = (f - T0["ball"]) / FPS
-    tilt[f] = -12 * smooth((t - 1.4) / 0.8) + 12.6 * smooth((t - 3.85) / 0.8)
-    ball[f] = (-5 * smooth((t - 1.5) / 0.7) + 31 * smooth((t - 2.95) / 0.75) - 22 * smooth((t - 4.0) / 0.8), 0.0)
-shoot(ba[1], ((-4, -72, 82), (0, 12, 88), 29), ((-2, -66, 83), (0, 12, 88), 29))
-shoot(ba[2], ((0, -40, 85), (-1, 12, 89), 29), ((1, -36, 86), (0, 12, 89), 29))
+    tilt[f] = -12 * smooth((t - 1.25) / 0.75) + 12.6 * smooth((t - 3.45) / 0.8)
+    ball[f] = (-5 * smooth((t - 1.35) / 0.6) + 31 * smooth((t - 2.55) / 0.7) - 22 * smooth((t - 3.6) / 0.7), 0.0)
+shoot(ba[1], ((-3, -40, 84), (0, 12, 91), 28), ((-2, -36, 85), (0, 12, 91), 28), track=0.6)
+shoot(ba[2], ((0, -24, 86), (0, 12, 89.5), 27), ((0, -21, 86), (0, 12, 89.5), 27), track=0.75)
 gusts(*ba[2], 0, 2, zr=(70, 125))
 gusts(*ba[1], 0, 2, zr=(70, 125))
 # 6 absorb: the ball runs wild; red pistons grab it and the swing dies; the tower settles on its outline
@@ -650,13 +653,12 @@ shoot(ab[2], ((-28, -112, 40), (0, 12, 62), 33), ((-18, -84, 60), (0, 12, 72), 3
 gusts(*ab[2], 0, 2)
 # 7 taipei: the real tower; its ball, measured; its visitors
 shoot(ta[0], ((TP - 230, -600, 60), (TP, 0, 258), 36), ((TP - 170, -540, 90), (TP, 0, 262), 36))
-for (f0, f1), side, deep in zip(ta[1:], (0, 10, 15), (2, 0, 0)):
+for (f0, f1), side, deep in zip(ta[1:], (0, 15), (2, 0)):
     for f in range(f0, f1 + 1):
         s = math.sin(2 * math.pi * (f - ta[1][0]) / FPS / PERIOD)
         ball[f] = (side * s, deep * s)
 shoot(ta[1], ((0.8, -3.5, Z + 5.2), (0, 12, Z + 6.6), 27), ((0.2, -1.8, Z + 5.6), (0, 12, Z + 6.6), 27), stop=8)
-shoot(ta[2], ((-7.5, 1.0, Z + 1.0), (0, 12, Z + 7.2), 22), ((-6.6, 1.6, Z + 1.0), (0, 12, Z + 7.2), 22), stop=8)
-shoot(ta[3], ((1.0, -4.6, Z + 2.3), (0, 12, Z + 5.2), 24), ((0.4, -3.2, Z + 2.2), (0, 12, Z + 5.4), 24))
+shoot(ta[2], ((1.0, -4.6, Z + 2.3), (0, 12, Z + 5.2), 24), ((0.4, -3.2, Z + 2.2), (0, 12, Z + 5.4), 24))
 # 8 cta: standing right next to it as it swings; then the hook's first shot again, ending one frame before it began
 wild(ct[0], big=22, deep=7)
 shoot(ct[0], ((2.8, -2.4, Z + 1.7), (-0.2, 12, Z + 6.2), 23), ((1.8, -1.6, Z + 1.7), (-0.2, 12, Z + 6.4), 23))
@@ -664,7 +666,7 @@ wild(ct[1], start=-(ct[1][1] - ct[1][0] + 1) / FPS)
 shoot(ct[1], ((2.6, -1.6, Z + 5.2), (0.0, 12, Z + 7.9), 28), HOOK_CAM, stop=8)
 
 # What is visible when
-on(pivot, hk[0], *ba, *ab, *ta[1:], *ct)
+on(pivot, hk[0], no[3], *ba, *ab, *ta[1:], *ct)
 hide(dampers, 1)
 pop(dampers, ab[1][0] + 6, 6)
 hide(dampers, ct[1][0])  # as in the hook's first shot, so the loop matches
@@ -675,7 +677,7 @@ for s, df in ((1.0, 0), (1.25, 10), (1.0, 20), (1.25, 30), (1.0, 40)):
     key(ringo, "scale", hk[1][0] + df, Vector((s, s, s)))
 on(ghosts[0], st[0], fr[1], ba[1], ba[2], ab[2])
 on(ghosts[-1], no[1], no[2])
-on(ghosts[1], *no[1:])
+on(ghosts[1], no[1], no[2])
 for p in workers:
     on(p["root"], st[1])
 for b in braces:  # the frame stays for the rest of the rounds, but not where it would cross the open ball room
@@ -693,13 +695,15 @@ for segs, table in ((tower, tilt), (plain, tw_p), (notched, tw_n)):
 hang = {f: Euler((math.radians(-c), math.radians(-b - tilt[f]), 0)) for f, (b, c) in ball.items()}
 bulk(pivot, "rotation_euler", hang)
 tracks = [([{} for _ in range(6)]) for _ in pistons]
+aim = [Euler() for _ in pistons]  # last frame's angles, so a piston never flips a full turn
 for f, rot in hang.items():
     centre = PIV + rot.to_matrix() @ Vector((0, 0, -CABLE_L))
-    for (a, *_), t in zip(pistons, tracks):
+    for i, ((a, *_), t) in enumerate(zip(pistons, tracks)):
         foot = Vector((7.0 * math.cos(a), 12 + 7.0 * math.sin(a), 0.3))
         d = centre + Vector((2.3 * math.cos(a), 2.3 * math.sin(a), -1.5)) - foot
         L = d.length
-        for tab, v in zip(t, (foot, d.to_track_quat("Z", "Y").to_euler(), Vector((0, 0, 1.5)), Vector((0.42, 0.42, 1.5)),
+        aim[i] = d.to_track_quat("Z", "Y").to_euler("XYZ", aim[i])
+        for tab, v in zip(t, (foot, aim[i].copy(), Vector((0, 0, 1.5)), Vector((0.42, 0.42, 1.5)),
                               Vector((0, 0, L / 2 + 0.6)), Vector((0.2, 0.2, L / 2 - 0.6)))):
             tab[f] = v
 for (a, p, outer, rod), t in zip(pistons, tracks):
