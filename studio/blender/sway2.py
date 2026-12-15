@@ -314,11 +314,17 @@ for poly in ball_obj.data.polygons:
 ball_obj.modifiers.new("split", "EDGE_SPLIT").split_angle = math.radians(30)
 add("torus", STEEL, (0, 0, -CABLE_L - 1.5), (1, 1, 1), parent=pivot, major_radius=2.42, minor_radius=0.2, major_segments=64, minor_segments=14)
 add("torus", STEEL, (0, 0, -CABLE_L + 1.7), (1, 1, 1), parent=pivot, major_radius=2.25, minor_radius=0.14, major_segments=64, minor_segments=14)
+lifts = []
 for k in range(8):
     a = 2 * math.pi * k / 8 + 0.2
     t, b = Vector((2.5 * math.cos(a), 2.5 * math.sin(a), 0)), Vector((2.25 * math.cos(a), 2.25 * math.sin(a), -CABLE_L + 1.7))
-    c = add("cylinder", CABLE, (t + b) / 2, (0.1, 0.1, (b - t).length / 2), parent=pivot, vertices=12)
-    c.rotation_euler = (b - t).to_track_quat("Z", "Y").to_euler()
+    up = t + (t - b).normalized() * 1.8  # runs on into the roof, so no cable ends in mid-air when the ball swings
+    lift = Vector((t.x, t.y, 45))  # and up out of frame while the ball is lowered in
+    for end, name in ((up, "cable"), (lift, "lift")):
+        c = add("cylinder", CABLE, (end + b) / 2, (0.1, 0.1, (b - end).length / 2), parent=pivot, vertices=12)
+        c.rotation_euler = (b - end).to_track_quat("Z", "Y").to_euler()
+        if name == "lift":
+            lifts.append(c)
 dampers = empty("dampers", parent=top)
 pistons = []
 for k in range(8):
@@ -344,7 +350,8 @@ workers = [person("w1", (0.16, 0.26, 0.5), (-0.65, 3.9, 2 * FL), yaw=math.pi - 0
            person("w3", (0.75, 0.7, 0.6), (1.35, 4.0, 2 * FL), yaw=math.pi + 0.4, skin=WORK_SKIN[2])]
 for p in workers:
     p["root"].parent = tower[4]
-    add("uv_sphere", mat("mouth", (0.12, 0.02, 0.02), bump=0), (0, 0.118, 1.545 - clay.HIP), (0.02, 0.012, 0.03), parent=p["torso"], segments=16, ring_count=8)
+    lip = [(-0.04, 0.112, -0.02), (-0.018, 0.122, 0), (0.018, 0.122, 0), (0.04, 0.112, -0.02)]
+    beam("frown", zip(lip, lip[1:]), 0.007, mat("mouth", (0.12, 0.02, 0.02), bump=0), p["torso"]).location = (0, 0, 1.55 - clay.HIP)
 guests = empty("guests", parent=top)
 visitors = []
 for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.55)), (1.6, (0.6, 0.12, 0.2)), (2.7, (0.2, 0.42, 0.24)),
@@ -354,6 +361,7 @@ for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.
     visitors.append(v)
 boxes("rail", [(-8.4, 8.4, 4.4, 4.5, 1.02, 1.1), (-8.4, 8.4, 4.4, 4.5, 0.5, 0.55)] + [(x, x + 0.08, 4.4, 4.5, 0, 1.05) for x in range(-8, 9, 2)],
       STEEL, guests)
+apron = boxes("apron", [(-30, 30, -60, 0, -0.3, 0)], ROOM, top)  # more floor, for the long-lens shots from outside
 BAR = BALL_R * 0.75  # the bar is nearer the lens than the ball, so this is where its ends meet the edges on screen
 width_bar = boxes("width", [(-BAR, BAR, -0.12, 0.12, -0.1, 0.1), (-BAR - 0.1, -BAR + 0.1, -0.12, 0.12, -0.7, 0.7),
                             (BAR - 0.1, BAR + 0.1, -0.12, 0.12, -0.7, 0.7)], GHOST, top, (0, 8.6, SEG - 0.4 - CABLE_L))
@@ -366,8 +374,9 @@ NT = 5.5
 plain, notched = chain("plain", TWIN - GAP, 12), chain("notched", TWIN + GAP, 12)
 chips = []
 for k in range(NS):
-    loft("plain", [(-1.5, plan(W - 0.02, 0)), (0, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
-    loft("notched", [(-1.5, plan(W - 0.02, NT)), (0, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
+    w = W - 0.05 * k  # no two segments share a surface where they overlap in a bend: that renders as black cracks
+    loft("plain", [(-1.5, plan(w, 0)), (SEG, plan(w, 0))], CURTAIN, plain[k])
+    loft("notched", [(-1.5, plan(w, NT)), (SEG, plan(w, NT))], CURTAIN, notched[k])
     beam("edges", [((sx * a, sy * b, -0.4), (sx * a, sy * b, SEG)) for sx in (-1, 1) for sy in (-1, 1)
                    for a, b in ((W, W - NT), (W - NT, W))], 0.3, EDGE, notched[k])  # the notch stays outlined so it reads far away
     for sx in (-1, 1):
@@ -659,8 +668,8 @@ for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball sw
     t = (f - T0["ball"]) / FPS
     tilt[f] = -12 * smooth((t - 1.25) / 0.75) + 12.6 * smooth((t - 3.45) / 0.8)
     ball[f] = (-5 * smooth((t - 1.35) / 0.6) + 31 * smooth((t - 2.55) / 0.7) - 22 * smooth((t - 3.6) / 0.7), 0.0)
-shoot(ba[1], ((-3, -25, 85), (0, 12, 88), 36), ((-2, -24, 85), (0, 12, 88), 37), track=0.85)
-shoot(ba[2], ((0, -24, 85), (0, 12, 88), 42), ((0, -23, 85), (0, 12, 88), 42), track=0.85)
+shoot(ba[1], ((-3, -25, 85), (0, 12, 88), 41), ((-2, -24, 85), (0, 12, 88), 42), track=0.85)
+shoot(ba[2], ((0, -24, 85), (0, 12, 88), 46), ((0, -23, 85), (0, 12, 88), 46), track=0.85)
 gusts(*ba[2], 0, 2, zr=(70, 125))
 gusts(*ba[1], 0, 2, zr=(70, 125))
 # 6 absorb: the ball runs wild; red pistons grab it and the swing dies; the tower settles on its outline
@@ -684,10 +693,10 @@ for (f0, f1), side, deep in zip(ta[1:], (0, 15), (2, 0)):
         s = math.sin(2 * math.pi * (f - ta[1][0]) / FPS / PERIOD)
         ball[f] = (side * s, deep * s)
 shoot(ta[1], ((0.8, -3.5, Z + 5.2), (0, 12, Z + 6.6), 27), ((0.2, -1.8, Z + 5.6), (0, 12, Z + 6.6), 27), stop=8)
-shoot(ta[2], ((1.0, -17, Z + 1.5), (0, 12, Z + 6.2), 54), ((0.4, -15, Z + 1.5), (0, 12, Z + 6.2), 54))
+shoot(ta[2], ((2.0, -60, Z + 1.4), (0, 12, Z + 6.2), 145), ((1.0, -57, Z + 1.4), (0, 12, Z + 6.2), 145))
 # 8 cta: standing right next to it as it swings; then the hook's first shot again, ending one frame before it began
-wild(ct[0], big=18, deep=13)
-shoot(ct[0], ((2.4, -15, Z + 1.4), (0, 12, Z + 6.2), 54), ((1.4, -13, Z + 1.4), (0, 12, Z + 6.2), 54))
+wild(ct[0], big=16, deep=13)
+shoot(ct[0], ((-1.5, -55, Z + 1.4), (0, 12, Z + 6.3), 145), ((-0.5, -51, Z + 1.4), (0, 12, Z + 6.3), 148))
 wild(ct[1], start=-(ct[1][1] - ct[1][0] + 1) / FPS)
 shoot(ct[1], ((2.6, -1.6, Z + 5.2), (0.0, 12, Z + 7.9), 28), HOOK_CAM, stop=8)
 
@@ -696,7 +705,10 @@ on(pivot, hk[0], no[3], *ba, *ab, *ta[1:], *ct)
 hide(dampers, 1)
 pop(dampers, ab[1][0] + 6, 6)
 hide(dampers, ct[1][0])  # as in the hook's first shot, so the loop matches
+for c in lifts:
+    on(c, no[3], ba[0])
 on(guests, *ta[2:], ct[0])
+on(apron, *ta[2:], ct[0])
 on(width_bar, ta[1])
 on(marker, hk[1])
 for s, df in ((1.0, 0), (1.25, 10), (1.0, 20), (1.25, 30), (1.0, 40)):
@@ -746,8 +758,8 @@ for f in tilt:
     vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
     k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
-    la[f], sa[f] = Vector((x - 3.6 * k, -3, z - 3.6)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
-    lb[f] = Vector((bx + CABLE_L * math.sin(b) - 2 * kb, -3, bz - CABLE_L * math.cos(b) - 6.0))
+    la[f], sa[f] = Vector((x - 3.6 * k, -3, z - 4.2)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
+    lb[f] = Vector((bx + CABLE_L * math.sin(b) - 2 * kb, -3, bz - CABLE_L * math.cos(b) - 5.4))
     sb[f] = Vector((5 * kb, 1, 5 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
     o = arrow(m)
