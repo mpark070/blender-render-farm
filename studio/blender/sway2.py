@@ -17,8 +17,8 @@ import clay  # noqa: E402
 from clay import F, LAST, T0, Sky, add, bsdf, empty, finish, hide, key, light, mat, mesh, person, pop, pose, revolve, show, yaw_to  # noqa: E402
 
 # ---- Timeline: seconds per line (voice + a breath), and where each line cuts to its next shot ----
-DUR = [("hook", 4.37), ("storm", 3.80), ("frame", 2.80), ("notch", 6.70), ("ball", 4.33), ("absorb", 4.53), ("taipei", 4.87), ("cta", 3.23)]
-CUTS = {"hook": [2.3], "storm": [2.35], "frame": [1.6], "notch": [1.85, 4.25, 5.55], "ball": [1.25, 2.6], "absorb": [1.95, 3.7],
+DUR = [("hook", 4.37), ("storm", 3.80), ("frame", 2.80), ("notch", 4.83), ("ball", 4.33), ("absorb", 4.53), ("taipei", 4.87), ("cta", 3.23)]
+CUTS = {"hook": [2.3], "storm": [2.35], "frame": [1.6], "notch": [1.3, 3.0, 3.95], "ball": [1.25, 2.6], "absorb": [1.95, 3.7],
         "taipei": [1.9, 3.35], "cta": [1.7]}
 LENGTH = clay.setup(DUR, seed=8)
 scn, FPS = clay.scn, clay.FPS
@@ -273,7 +273,7 @@ for k, sg in enumerate(tower):
 top = tower[5]
 boxes("ceiling", [(-W, W, 0, D, SEG - 0.3, SEG)], ROOM, top)
 boxes("roof", [(-W + 2, W - 2, 3, D - 3, SEG, SEG + 2.2)], CONC, top)
-add("cylinder", STEEL, (0, 12, SEG + 8), (0.35, 0.35, 8), parent=top, vertices=16)
+add("cylinder", STEEL, (-9, 20, SEG + 8), (0.35, 0.35, 8), parent=top, vertices=16)
 
 # The damper: an 18 ft (5.5 m) ball on cables, swinging about a pivot under the roof
 BALL_R, CABLE_L = 2.74, 8.2
@@ -423,7 +423,7 @@ def near_clear(x, y, h):
 
 city(0, near_clear)
 city(TWIN, near_clear)
-city(TP, lambda x, y, h: not (-90 < x < 110 and -110 < y < 90) and not (y < -60 and abs(x) < 130 and h > 40), depth=(-9, 24), tall=1.1)
+city(TP, lambda x, y, h: not (-90 < x < 110 and -110 < y < 90) and not (y < -60 and abs(x) < 130 and h > 40) and not (-480 < y < -60 and -330 < x < 130 and h > 24), depth=(-9, 24), tall=1.1)
 
 # ---------------------------------------------------------------------------------------------------------------
 # Wind: thin streaks, always behind the towers as the camera sees them (every camera looks towards +y)
@@ -475,7 +475,7 @@ def sway(shot, a0, a1, left=0.0, into=tilt, t=PERIOD):
         into[f] = -a * math.cos(2 * math.pi * ((f - f0) / FPS - left) / t)
 
 
-def wild(shot, start=0.0, big=27.0, deep=13.0):
+def wild(shot, start=0.0, big=22.0, deep=13.0):
     """The hook's hard swing, across the lens and towards it. start: where in the swing the shot begins (s)."""
     for f in range(shot[0], shot[1] + 1):
         w = 2 * math.pi * ((f - shot[0]) / FPS + start) / PERIOD
@@ -614,7 +614,7 @@ pair = (no[1][0], no[2][1])
 sway(pair, 12, 12, left=0.5, into=tw_p)
 sway(pair, 7.2, 7.2, left=0.5, into=tw_n)  # 40% less, the wind-tunnel figure
 shoot(no[1], ((TWIN, -190, 34), (TWIN, 12, 54), 36), ((TWIN, -178, 40), (TWIN, 12, 55), 36))
-shoot(no[2], ((TWIN, -150, 62), (TWIN, 12, 74), 36), ((TWIN, -140, 66), (TWIN, 12, 76), 36))  # punch in on the tops
+shoot(no[2], ((TWIN, -172, 60), (TWIN, 12, 72), 36), ((TWIN, -164, 64), (TWIN, 12, 74), 36))  # punch in on the tops
 gusts(*no[1], TWIN, 2)
 gusts(*no[2], TWIN, 2)
 sway(no[3], 4, 4, left=0.4)  # a tease: the ball on its way down to the roof
@@ -633,8 +633,8 @@ for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball sw
     t = (f - T0["ball"]) / FPS
     tilt[f] = -12 * smooth((t - 1.25) / 0.75) + 12.6 * smooth((t - 3.45) / 0.8)
     ball[f] = (-5 * smooth((t - 1.35) / 0.6) + 31 * smooth((t - 2.55) / 0.7) - 22 * smooth((t - 3.6) / 0.7), 0.0)
-shoot(ba[1], ((-3, -40, 84), (0, 12, 91), 28), ((-2, -36, 85), (0, 12, 91), 28), track=0.6)
-shoot(ba[2], ((0, -24, 86), (0, 12, 89.5), 27), ((0, -21, 86), (0, 12, 89.5), 27), track=0.75)
+shoot(ba[1], ((-3, -38, 84), (0, 12, 91), 30), ((-2, -35, 85), (0, 12, 91), 30), track=0.7)
+shoot(ba[2], ((0, -24, 86), (0, 12, 89.5), 32), ((0, -22, 86), (0, 12, 89.5), 32), track=0.8)
 gusts(*ba[2], 0, 2, zr=(70, 125))
 gusts(*ba[1], 0, 2, zr=(70, 125))
 # 6 absorb: the ball runs wild; red pistons grab it and the swing dies; the tower settles on its outline
@@ -652,7 +652,7 @@ against(ab[2], 1.5)
 shoot(ab[2], ((-28, -112, 40), (0, 12, 62), 33), ((-18, -84, 60), (0, 12, 72), 33))
 gusts(*ab[2], 0, 2)
 # 7 taipei: the real tower; its ball, measured; its visitors
-shoot(ta[0], ((TP - 230, -600, 60), (TP, 0, 258), 36), ((TP - 170, -540, 90), (TP, 0, 262), 36))
+shoot(ta[0], ((TP - 210, -330, 40), (TP, 0, 215), 25), ((TP - 60, -350, 50), (TP, 0, 238), 26))
 for (f0, f1), side, deep in zip(ta[1:], (0, 15), (2, 0)):
     for f in range(f0, f1 + 1):
         s = math.sin(2 * math.pi * (f - ta[1][0]) / FPS / PERIOD)
@@ -716,9 +716,9 @@ for f in tilt:
     vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
     k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
-    la[f], sa[f] = Vector((x - 2, -2, z + 5.0)), Vector((10 * k, 1, 8 * abs(k))) if vis and k < -0.15 else OFF
-    lb[f] = Vector((bx + CABLE_L * math.sin(b) + 1, -2, bz - CABLE_L * math.cos(b) - 5.0))
-    sb[f] = Vector((10 * kb, 1, 8 * kb)) if vis and kb > 0.15 else OFF
+    la[f], sa[f] = Vector((x - 3.5 * k, -3, z + 1.6)), Vector((7 * k, 1, 7 * abs(k))) if vis and k < -0.15 else OFF
+    lb[f] = Vector((bx + CABLE_L * math.sin(b) - 3 * kb, -3, bz - CABLE_L * math.cos(b) - 4.6))
+    sb[f] = Vector((7 * kb, 1, 7 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
     o = arrow(m)
     bulk(o, "location", l)
