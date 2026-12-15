@@ -366,8 +366,8 @@ NT = 5.5
 plain, notched = chain("plain", TWIN - GAP, 12), chain("notched", TWIN + GAP, 12)
 chips = []
 for k in range(NS):
-    loft("plain", [(-0.6, plan(W - 0.12, 0)), (0, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
-    loft("notched", [(-0.6, plan(W - 0.12, NT)), (0, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
+    loft("plain", [(-1.5, plan(W - 0.12, 0)), (0, plan(W, 0)), (SEG, plan(W, 0))], CURTAIN, plain[k])
+    loft("notched", [(-1.5, plan(W - 0.12, NT)), (0, plan(W, NT)), (SEG, plan(W, NT))], CURTAIN, notched[k])
     beam("edges", [((sx * a, sy * b, -0.4), (sx * a, sy * b, SEG)) for sx in (-1, 1) for sy in (-1, 1)
                    for a, b in ((W, W - NT), (W - NT, W))], 0.3, EDGE, notched[k])  # the notch stays outlined so it reads far away
     for sx in (-1, 1):
@@ -678,7 +678,7 @@ against(ab[2], 1.5)
 shoot(ab[2], ((-28, -112, 40), (0, 12, 62), 33), ((-18, -84, 60), (0, 12, 72), 33))
 gusts(*ab[2], 0, 2)
 # 7 taipei: the real tower; its ball, measured; its visitors
-shoot(ta[0], ((TP - 210, -330, 40), (TP, 0, 285), 23), ((TP - 60, -350, 50), (TP, 0, 305), 24))
+shoot(ta[0], ((TP - 210, -330, 40), (TP, 0, 285), 27), ((TP - 60, -350, 50), (TP, 0, 305), 28))
 for (f0, f1), side, deep in zip(ta[1:], (0, 15), (2, 0)):
     for f in range(f0, f1 + 1):
         s = math.sin(2 * math.pi * (f - ta[1][0]) / FPS / PERIOD)
@@ -746,7 +746,7 @@ for f in tilt:
     vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
     k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
-    la[f], sa[f] = Vector((x - 1.7 * k, -3, z - 3.6)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
+    la[f], sa[f] = Vector((x - 3.6 * k, -3, z - 3.6)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
     lb[f] = Vector((bx + CABLE_L * math.sin(b) - 2 * kb, -3, bz - CABLE_L * math.cos(b) - 6.0))
     sb[f] = Vector((5 * kb, 1, 5 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
