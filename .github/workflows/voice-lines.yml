@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [sway2b]
+        script: [sway2c]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
