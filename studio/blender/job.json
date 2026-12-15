@@ -1,1 +1,1 @@
-{"script": "studio/blender/sway2.py", "name": "sway2-p4", "full": false, "preview_frames": [19, 345, 384, 429, 465, 505, 535, 550, 565, 575, 601, 750, 792, 219, 683, 917], "machines": 20, "samples": 8, "res": 540, "fps": 30, "start": 1, "end": 983}
+{"script": "studio/blender/sway2.py", "name": "sway2-draft2", "full": true, "start": 1, "end": 983, "machines": 20, "samples": 2, "res": 360, "fps": 30}

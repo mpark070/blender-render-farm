@@ -264,9 +264,9 @@ for k, sg in enumerate(tower):
     boxes("glass", [(-W, W, D - 0.2, D, -0.6, SEG), (-W, -W + 0.2, 0, D, -0.6, SEG), (W - 0.2, W, 0, D, -0.6, SEG)], CURTAIN, sg)
     pairs = []
     for x0, x1 in ((-11.5, 0), (0, 11.5)):  # steel X-braces across the open front and the sides
-        pairs += [((x0, -0.2, 0.2), (x1, -0.2, SEG - 0.2)), ((x0, -0.2, SEG - 0.2), (x1, -0.2, 0.2))]
+        pairs += [((x0, -0.2, 0.2), (x1, -0.2, SEG - 0.2)), ((x0, -0.26, SEG - 0.2), (x1, -0.26, 0.2))]
     for x in (-W - 0.2, W + 0.2):
-        pairs += [((x, 0.5, 0.2), (x, D - 0.5, SEG - 0.2)), ((x, 0.5, SEG - 0.2), (x, D - 0.5, 0.2))]
+        pairs += [((x, 0.5, 0.2), (x, D - 0.5, SEG - 0.2)), ((x * 1.005, 0.5, SEG - 0.2), (x * 1.005, D - 0.5, 0.2))]
     b = beam("brace", pairs, 0.42, BRACE, sg)
     hide(b, 1)
     braces.append(b)
