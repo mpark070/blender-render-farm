@@ -317,9 +317,9 @@ fill.rotation_euler = (math.radians(90), 0, math.radians(-15))
 
 # People: office workers who turn green, and visitors at the railing under the ball
 WORK_SKIN = [(0.86, 0.62, 0.51), (0.86, 0.62, 0.52), (0.86, 0.62, 0.53)]
-workers = [person("w1", (0.16, 0.26, 0.5), (-1.5, 3.6, 2 * FL), yaw=math.pi - 0.3, skin=WORK_SKIN[0]),
+workers = [person("w1", (0.16, 0.26, 0.5), (-0.65, 3.9, 2 * FL), yaw=math.pi - 0.3, skin=WORK_SKIN[0]),
            person("w2", (0.55, 0.16, 0.14), (0.4, 3.0, 2 * FL), yaw=math.pi + 0.2, skin=WORK_SKIN[1]),
-           person("w3", (0.75, 0.7, 0.6), (2.2, 3.8, 2 * FL), yaw=math.pi + 0.4, skin=WORK_SKIN[2])]
+           person("w3", (0.75, 0.7, 0.6), (1.35, 4.0, 2 * FL), yaw=math.pi + 0.4, skin=WORK_SKIN[2])]
 for p in workers:
     p["root"].parent = tower[4]
 guests = empty("guests", parent=top)
@@ -332,7 +332,7 @@ for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.
 boxes("rail", [(-8.4, 8.4, 4.4, 4.5, 1.02, 1.1), (-8.4, 8.4, 4.4, 4.5, 0.5, 0.55)] + [(x, x + 0.08, 4.4, 4.5, 0, 1.05) for x in range(-8, 9, 2)],
       STEEL, guests)
 width_bar = boxes("width", [(-BALL_R, BALL_R, -0.12, 0.12, -0.1, 0.1), (-BALL_R - 0.1, -BALL_R + 0.1, -0.12, 0.12, -0.7, 0.7),
-                            (BALL_R - 0.1, BALL_R + 0.1, -0.12, 0.12, -0.7, 0.7)], GHOST, top, (0, 8.6, SEG - 0.4 - CABLE_L - 3.5))
+                            (BALL_R - 0.1, BALL_R + 0.1, -0.12, 0.12, -0.7, 0.7)], GHOST, top, (0, 8.6, SEG - 0.4 - CABLE_L))
 
 # ---------------------------------------------------------------------------------------------------------------
 # The pair: the same tower with plain corners and with notched corners
@@ -584,7 +584,7 @@ sway(st[0], 11, 13, left=0.5)
 shoot(st[0], ((-34, -150, 10), (0, 12, 56), 38), ((-26, -138, 14), (0, 12, 60), 40))
 gusts(*st[0], 0, 2)
 sway(st[1], 13, 13, left=0.2, t=1.7)
-shoot(st[1], ((0.4, -2.6, 71.7), (0.3, 4, 71.5), 27), ((0.4, -1.6, 71.6), (0.3, 4, 71.5), 27), track=0.85, stop=8)
+shoot(st[1], ((0.4, 0.1, 71.8), (0.35, 4, 71.5), 27), ((0.4, 0.5, 71.8), (0.35, 4, 71.5), 27), track=0.85, stop=8)
 for i, p in enumerate(workers):
     skin = bsdf(bpy.data.materials[f"skin{WORK_SKIN[i]}"]).inputs["Base Color"]
     key(skin, "default_value", st[1][0], (0.86, 0.62, 0.5, 1), "BEZIER")
@@ -617,15 +617,15 @@ shoot(no[1], ((TWIN, -190, 34), (TWIN, 12, 54), 36), ((TWIN, -178, 40), (TWIN, 1
 shoot(no[2], ((TWIN, -172, 60), (TWIN, 12, 72), 36), ((TWIN, -164, 64), (TWIN, 12, 74), 36))  # punch in on the tops
 gusts(*no[1], TWIN, 2)
 gusts(*no[2], TWIN, 2)
-sway(no[3], 4, 4, left=0.4)  # a tease: the ball on its way down to the roof
-key(rig, "location", no[3][0], Vector((0, 0, 37)), "LINEAR")
-shoot(no[3], ((-5, -13, H + 5), (0, 12, H + 12), 29), ((-4, -12, H + 5), (0, 12, H + 11), 29))
+sway(no[3], 1, 1, left=0.4)  # a tease: the ball on its way down to the roof
+key(rig, "location", no[3][0], Vector((0, 0, 33)), "LINEAR")
+shoot(no[3], ((-2, -5.5, H + 4), (0, 12, H + 12.5), 29), ((-1.5, -5, H + 4), (0, 12, H + 10.5), 29))
 gusts(*no[3], 0, 1, 12, zr=(95, 130))
 # 5 ball: it lands in the top of the tower; then tower and ball against each other, with arrows
 sway(ba[0], 5, 7, left=0.4)
 for f in range(ba[0][0], ba[0][1] + 1):
     ball[f] = (-1.6 * tilt[f] * smooth((f - ba[0][0] - 10) / 20), 0.0)
-for f, dz in ((1, 0), (ba[0][0] - 1, 24), (ba[0][0], 26), (ba[0][0] + 9, 0), (ba[0][0] + 12, 0.7), (ba[0][0] + 15, 0)):
+for f, dz in ((1, 0), (ba[0][0] - 1, 16), (ba[0][0], 26), (ba[0][0] + 9, 0), (ba[0][0] + 12, 0.7), (ba[0][0] + 15, 0)):
     key(rig, "location", f, Vector((0, 0, dz)), "CONSTANT" if f == 1 else "LINEAR")
 glow(BALL_GLOW, ba[0][0] + 9, ba[0][1], 5)
 shoot(ba[0], ((-5, -12, Z + 5), (0, 12, Z + 8.6), 28), ((-2, -8, Z + 5.6), (0, 12, Z + 7.6), 28), track=0.8, stop=8)
@@ -633,7 +633,7 @@ for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball sw
     t = (f - T0["ball"]) / FPS
     tilt[f] = -12 * smooth((t - 1.25) / 0.75) + 12.6 * smooth((t - 3.45) / 0.8)
     ball[f] = (-5 * smooth((t - 1.35) / 0.6) + 31 * smooth((t - 2.55) / 0.7) - 22 * smooth((t - 3.6) / 0.7), 0.0)
-shoot(ba[1], ((-3, -38, 84), (0, 12, 91), 30), ((-2, -35, 85), (0, 12, 91), 30), track=0.7)
+shoot(ba[1], ((-3, -31, 84), (0, 12, 90.5), 30), ((-2, -28, 85), (0, 12, 90.5), 30), track=0.75)
 shoot(ba[2], ((0, -24, 86), (0, 12, 89.5), 32), ((0, -22, 86), (0, 12, 89.5), 32), track=0.8)
 gusts(*ba[2], 0, 2, zr=(70, 125))
 gusts(*ba[1], 0, 2, zr=(70, 125))
@@ -716,9 +716,9 @@ for f in tilt:
     vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
     k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
-    la[f], sa[f] = Vector((x - 3.5 * k, -3, z + 1.6)), Vector((7 * k, 1, 7 * abs(k))) if vis and k < -0.15 else OFF
-    lb[f] = Vector((bx + CABLE_L * math.sin(b) - 3 * kb, -3, bz - CABLE_L * math.cos(b) - 4.6))
-    sb[f] = Vector((7 * kb, 1, 7 * kb)) if vis and kb > 0.15 else OFF
+    la[f], sa[f] = Vector((x - 3 * k, -3, z + 0.9)), Vector((6 * k, 1, 6 * abs(k))) if vis and k < -0.15 else OFF
+    lb[f] = Vector((bx + CABLE_L * math.sin(b) - 2 * kb, -3, bz - CABLE_L * math.cos(b) - 6.0))
+    sb[f] = Vector((5 * kb, 1, 5 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
     o = arrow(m)
     bulk(o, "location", l)
