@@ -119,6 +119,28 @@ DESK = mat("desk", (0.42, 0.26, 0.14), rough=0.5, bump=0, sss=0)
 LAMP = mat("lamp", (1.0, 0.78, 0.5), emit=5, bump=0)
 CURTAIN = grid("curtain", (0.26, 0.46, 0.6), (0.45, 0.66, 0.76), (0.07, 0.08, 0.09), 3.0, 3.2, 0.14, rough=0.12, metal=0.6, far=False)
 JADE = grid("jade", (0.03, 0.24, 0.24), (0.12, 0.46, 0.42), (0.03, 0.12, 0.12), 5.0, 4.2, 0.4, rough=0.1, metal=0.75, dist=9000)
+def lit_windows(m, w, h, share=0.82, strength=2.2):
+    """Light a random few of the panes from inside."""
+    nt, b = m.node_tree, bsdf(m)
+    tc, sep, plus, com, snap, noise, gt, mul = (nt.nodes.new("ShaderNode" + n) for n in (
+        "TexCoord", "SeparateXYZ", "Math", "CombineXYZ", "VectorMath", "TexWhiteNoise", "Math", "Math"))
+    snap.operation, snap.inputs[1].default_value = "SNAP", (w, h, 1)
+    gt.operation, gt.inputs[1].default_value = "GREATER_THAN", share
+    mul.operation, mul.inputs[1].default_value = "MULTIPLY", strength
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    nt.links.new(sep.outputs["X"], plus.inputs[0])
+    nt.links.new(sep.outputs["Y"], plus.inputs[1])
+    nt.links.new(plus.outputs[0], com.inputs["X"])
+    nt.links.new(sep.outputs["Z"], com.inputs["Y"])
+    nt.links.new(com.outputs[0], snap.inputs[0])
+    nt.links.new(snap.outputs[0], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Value"], gt.inputs[0])
+    nt.links.new(gt.outputs[0], mul.inputs[0])
+    nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
+    b.inputs["Emission Color"].default_value = (1, 0.7, 0.32, 1)
+
+
+lit_windows(JADE, 5.0, 4.2)
 JADE2 = haze(mat("jade_trim", (0.5, 0.62, 0.56), rough=0.3, metal=0.8, bump=0, sss=0), 9000)
 CITY = [grid("city0", (0.06, 0.09, 0.12), (0.14, 0.17, 0.2), (0.55, 0.5, 0.44), 3.4, 3.4, 0.75),
         grid("city1", (0.05, 0.07, 0.1), (0.75, 0.5, 0.24), (0.36, 0.33, 0.32), 4.0, 3.6, 0.9, bias=-0.85),
@@ -322,6 +344,7 @@ workers = [person("w1", (0.16, 0.26, 0.5), (-0.65, 3.9, 2 * FL), yaw=math.pi - 0
            person("w3", (0.75, 0.7, 0.6), (1.35, 4.0, 2 * FL), yaw=math.pi + 0.4, skin=WORK_SKIN[2])]
 for p in workers:
     p["root"].parent = tower[4]
+    add("uv_sphere", mat("mouth", (0.12, 0.02, 0.02), bump=0), (0, 0.118, 1.545 - clay.HIP), (0.034, 0.012, 0.02), parent=p["torso"], segments=16, ring_count=8)
 guests = empty("guests", parent=top)
 visitors = []
 for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.55)), (1.6, (0.6, 0.12, 0.2)), (2.7, (0.2, 0.42, 0.24)),
@@ -331,8 +354,9 @@ for i, (x, coat) in enumerate(((-3.3, (0.75, 0.4, 0.12)), (-2.3, (0.12, 0.35, 0.
     visitors.append(v)
 boxes("rail", [(-8.4, 8.4, 4.4, 4.5, 1.02, 1.1), (-8.4, 8.4, 4.4, 4.5, 0.5, 0.55)] + [(x, x + 0.08, 4.4, 4.5, 0, 1.05) for x in range(-8, 9, 2)],
       STEEL, guests)
-width_bar = boxes("width", [(-BALL_R, BALL_R, -0.12, 0.12, -0.1, 0.1), (-BALL_R - 0.1, -BALL_R + 0.1, -0.12, 0.12, -0.7, 0.7),
-                            (BALL_R - 0.1, BALL_R + 0.1, -0.12, 0.12, -0.7, 0.7)], GHOST, top, (0, 8.6, SEG - 0.4 - CABLE_L))
+BAR = BALL_R * 0.78  # the bar is nearer the lens than the ball, so this is where its ends meet the edges on screen
+width_bar = boxes("width", [(-BAR, BAR, -0.12, 0.12, -0.1, 0.1), (-BAR - 0.1, -BAR + 0.1, -0.12, 0.12, -0.7, 0.7),
+                            (BAR - 0.1, BAR + 0.1, -0.12, 0.12, -0.7, 0.7)], GHOST, top, (0, 8.6, SEG - 0.4 - CABLE_L))
 
 # ---------------------------------------------------------------------------------------------------------------
 # The pair: the same tower with plain corners and with notched corners
@@ -584,7 +608,7 @@ sway(st[0], 11, 13, left=0.5)
 shoot(st[0], ((-34, -150, 10), (0, 12, 70), 36), ((-26, -138, 14), (0, 12, 73), 37))
 gusts(*st[0], 0, 2)
 sway(st[1], 13, 13, left=0.2, t=1.7)
-shoot(st[1], ((0.4, 0.1, 71.8), (0.35, 4, 71.5), 27), ((0.4, 0.5, 71.8), (0.35, 4, 71.5), 27), track=0.85, stop=8)
+shoot(st[1], ((0.4, 0.1, 71.8), (0.35, 4, 71.5), 27), ((0.4, 0.5, 71.8), (0.35, 4, 71.5), 27), track=1.0, stop=8)
 for i, p in enumerate(workers):
     skin = bsdf(bpy.data.materials[f"skin{WORK_SKIN[i]}"]).inputs["Base Color"]
     key(skin, "default_value", st[1][0], (0.86, 0.62, 0.5, 1), "BEZIER")
@@ -611,10 +635,12 @@ for k, r in chips:
 glow(NOTCH_GLOW, no[0][0], no[0][1], 2.4)
 shoot(no[0], ((TWIN + GAP - 62, -62, 122), (TWIN + GAP, 8, 76), 32), ((TWIN + GAP - 48, -66, 112), (TWIN + GAP, 8, 76), 32))
 pair = (no[1][0], no[2][1])
-sway(pair, 12, 12, left=0.5, into=tw_p)
-sway(pair, 7.2, 7.2, left=0.5, into=tw_n)  # 40% less, the wind-tunnel figure
-shoot(no[1], ((TWIN, -190, 34), (TWIN, 12, 54), 36), ((TWIN, -178, 40), (TWIN, 12, 55), 36))
-shoot(no[2], ((TWIN, -172, 60), (TWIN, 12, 72), 36), ((TWIN, -164, 64), (TWIN, 12, 74), 36))  # punch in on the tops
+for f in range(pair[0], pair[1] + 1):  # one full swing, then both strain at full lean while "up to 40%" is said
+    t = (f - pair[0]) / FPS - 0.5
+    lean = -math.cos(2 * math.pi * t / PERIOD) if t < PERIOD / 2 else 1 + 0.03 * math.sin(9 * (t - PERIOD / 2))
+    tw_p[f], tw_n[f] = 20 * lean, 12 * lean  # 40% less, the wind-tunnel figure
+shoot(no[1], ((TWIN, -205, 34), (TWIN, 12, 56), 36), ((TWIN, -198, 40), (TWIN, 12, 57), 36))
+shoot(no[2], ((TWIN + 5, -170, 60), (TWIN + 5, 12, 74), 36), ((TWIN + 5, -162, 64), (TWIN + 5, 12, 76), 36))  # punch in on the tops
 gusts(*no[1], TWIN, 2)
 gusts(*no[2], TWIN, 2)
 sway(no[3], 1, 1, left=0.4)  # a tease: the ball on its way down to the roof
@@ -633,8 +659,8 @@ for f in range(ba[1][0], ba[2][1] + 1):  # as it is said: leans left ... ball sw
     t = (f - T0["ball"]) / FPS
     tilt[f] = -12 * smooth((t - 1.25) / 0.75) + 12.6 * smooth((t - 3.45) / 0.8)
     ball[f] = (-5 * smooth((t - 1.35) / 0.6) + 31 * smooth((t - 2.55) / 0.7) - 22 * smooth((t - 3.6) / 0.7), 0.0)
-shoot(ba[1], ((-3, -31, 84), (0, 12, 90.5), 30), ((-2, -28, 85), (0, 12, 90.5), 30), track=0.75)
-shoot(ba[2], ((0, -24, 86), (0, 12, 89.5), 32), ((0, -22, 86), (0, 12, 89.5), 32), track=0.8)
+shoot(ba[1], ((-3, -25, 85), (0, 12, 88), 36), ((-2, -24, 85), (0, 12, 88), 37), track=0.85)
+shoot(ba[2], ((0, -24, 85), (0, 12, 88), 42), ((0, -23, 85), (0, 12, 88), 42), track=0.85)
 gusts(*ba[2], 0, 2, zr=(70, 125))
 gusts(*ba[1], 0, 2, zr=(70, 125))
 # 6 absorb: the ball runs wild; red pistons grab it and the swing dies; the tower settles on its outline
@@ -643,10 +669,10 @@ sway(ab[0], 5, 5, left=0.6)
 shoot(ab[0], ((-2.2, -2.5, Z + 3.4), (0, 12, Z + 7.6), 26), ((-1.4, -1.2, Z + 3.6), (0, 12, Z + 7.6), 26), shake=0.05)
 for f in range(ab[1][0], ab[1][1] + 1):
     s = (f - ab[1][0]) / FPS
-    ball[f] = (30 * math.exp(-1.5 * max(s - 0.25, 0)) * math.sin(2 * math.pi * (s + 0.2) / (PERIOD * 0.8)), 0.0)
+    ball[f] = (28 * math.exp(-5 * max(s - 1.1, 0)) * math.sin(2 * math.pi * (s + 0.4) / (PERIOD * 0.8)), 0.0)  # held the moment "grab" is said
 sway(ab[1], 4, 1.5, left=0.6)
 glow(PISTON_GLOW, ab[1][0], ab[1][1], 1.8)
-shoot(ab[1], ((7.5, -5, Z + 7.6), (0, 12, Z + 4.6), 26), ((5.5, -3.5, Z + 6.6), (0, 12, Z + 4.8), 26))
+shoot(ab[1], ((4.2, -5, Z + 7.2), (0, 12, Z + 4.8), 25), ((3.2, -3.8, Z + 6.6), (0, 12, Z + 4.9), 25))
 sway(ab[2], 5, 0.4, left=0.1)
 against(ab[2], 1.5)
 shoot(ab[2], ((-28, -112, 40), (0, 12, 62), 33), ((-18, -84, 60), (0, 12, 72), 33))
@@ -658,10 +684,10 @@ for (f0, f1), side, deep in zip(ta[1:], (0, 15), (2, 0)):
         s = math.sin(2 * math.pi * (f - ta[1][0]) / FPS / PERIOD)
         ball[f] = (side * s, deep * s)
 shoot(ta[1], ((0.8, -3.5, Z + 5.2), (0, 12, Z + 6.6), 27), ((0.2, -1.8, Z + 5.6), (0, 12, Z + 6.6), 27), stop=8)
-shoot(ta[2], ((1.0, -4.6, Z + 2.3), (0, 12, Z + 5.2), 24), ((0.4, -3.2, Z + 2.2), (0, 12, Z + 5.4), 24))
+shoot(ta[2], ((1.0, -17, Z + 1.5), (0, 12, Z + 6.2), 54), ((0.4, -15, Z + 1.5), (0, 12, Z + 6.2), 54))
 # 8 cta: standing right next to it as it swings; then the hook's first shot again, ending one frame before it began
-wild(ct[0], big=22, deep=7)
-shoot(ct[0], ((2.8, -2.4, Z + 1.7), (-0.2, 12, Z + 6.2), 23), ((1.8, -1.6, Z + 1.7), (-0.2, 12, Z + 6.4), 23))
+wild(ct[0], big=18, deep=13)
+shoot(ct[0], ((2.4, -15, Z + 1.4), (0, 12, Z + 6.2), 54), ((1.4, -13, Z + 1.4), (0, 12, Z + 6.2), 54))
 wild(ct[1], start=-(ct[1][1] - ct[1][0] + 1) / FPS)
 shoot(ct[1], ((2.6, -1.6, Z + 5.2), (0.0, 12, Z + 7.9), 28), HOOK_CAM, stop=8)
 
@@ -687,6 +713,10 @@ for i, v in enumerate(visitors):
         up = 125 if i in (1, 3) or f == ct[0][0] else 10
         pose(v, f, arms=(up - 100 * (i % 2), up))
         pose(v, f + 20, arms=(up - 85 * (i % 2), up + 12), lean=-6, interp="CONSTANT")
+
+for b in braces[:5]:  # out of the way of the arrows
+    hide(b, ba[1][0])
+    show(b, ab[2][0])
 
 # Bake: the bending towers, the ball (relative to its leaning floor) and the pistons that follow it
 for segs, table in ((tower, tilt), (plain, tw_p), (notched, tw_n)):
@@ -716,7 +746,7 @@ for f in tilt:
     vis = ba[1][0] <= f <= ba[2][1]
     (x, z), (bx, bz), b = at_height(f, H), at_height(f, H - 0.4), math.radians(ball[f][0])
     k, kb = tilt[f] / 12, max(ball[f][0], 0) / 26
-    la[f], sa[f] = Vector((x - 3 * k, -3, z + 0.9)), Vector((6 * k, 1, 6 * abs(k))) if vis and k < -0.15 else OFF
+    la[f], sa[f] = Vector((x - 2.5 * k, -3, z - 3.6)), Vector((5 * k, 1, 5 * abs(k))) if vis and k < -0.15 else OFF
     lb[f] = Vector((bx + CABLE_L * math.sin(b) - 2 * kb, -3, bz - CABLE_L * math.cos(b) - 6.0))
     sb[f] = Vector((5 * kb, 1, 5 * kb)) if vis and kb > 0.15 else OFF
 for m, l, s in ((RED, la, sa), (GOLD_UI, lb, sb)):
