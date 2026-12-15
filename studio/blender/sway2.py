@@ -293,7 +293,7 @@ for k, sg in enumerate(tower):
     hide(b, 1)
     braces.append(b)
 top = tower[5]
-boxes("ceiling", [(-W, W, 0, D, SEG - 0.3, SEG)], ROOM, top)
+boxes("ceiling", [(-W, W, 0, D, SEG - 0.3, SEG)], mat("ceiling", (0.05, 0.055, 0.065), rough=0.75, bump=0, sss=0), top)  # matt: a glossy one mirrors the cables as kinks
 boxes("roof", [(-W + 2, W - 2, 3, D - 3, SEG, SEG + 2.2)], CONC, top)
 add("cylinder", STEEL, (-9, 20, SEG + 8), (0.35, 0.35, 8), parent=top, vertices=16)
 
