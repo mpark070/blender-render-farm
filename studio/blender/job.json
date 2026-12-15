@@ -1,1 +1,1 @@
-{"script": "studio/blender/sway.py", "name": "sway", "full": true, "start": 1, "end": 1653, "machines": 12, "samples": 16, "res": 1080, "fps": 30}
+{"script": "studio/blender/sway.py", "name": "sway", "full": true, "start": 1, "end": 1653, "machines": 12, "samples": 16, "res": 1080, "fps": 30, "ranges": ["967-978", "979-990", "991-1002", "1003-1014", "1015-1026", "1027-1038", "1039-1050", "1051-1062", "1063-1074", "1075-1086", "1087-1098", "1099-1104"]}
