@@ -21,6 +21,9 @@ jobs:
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json
           j = json.load(open("studio/blender/job.json"))
+          # a full-quality render needs a gate id from the studio's quality gate; cheap drafts (<= 540 px, <= 8 samples) don't
+          if j.get("full") and (int(j.get("res", 1080)) > 540 or int(j.get("samples", 16)) > 8) and not j.get("gate"):
+              raise SystemExit("Full-quality render blocked: no 'gate' in job.json. Pass the quality gate first (script and draft review).")
           if j.get("full") and j.get("ranges"):  # explicit "a-b" chunks, to redo the ones that failed
               ranges = j["ranges"]
           elif j.get("full"):

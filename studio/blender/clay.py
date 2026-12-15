@@ -36,7 +36,9 @@ def setup(dur, seed=11):
     scn.cycles.max_bounces, scn.cycles.diffuse_bounces, scn.cycles.glossy_bounces = 6, 3, 2
     scn.cycles.transparent_max_bounces = 8
     scn.render.use_persistent_data = True
-    scn.render.use_motion_blur = True
+    scn.render.use_motion_blur = SAMPLES > 4  # a cheap draft (<= 4 samples) skips blur and extra bounces: minutes, not hours
+    if SAMPLES <= 4:
+        scn.cycles.max_bounces, scn.cycles.diffuse_bounces, scn.cycles.glossy_bounces = 2, 1, 1
     scn.render.motion_blur_shutter = 0.5
     try:
         scn.render.motion_blur_position = "START"  # a cut never smears into the next shot's first frame
