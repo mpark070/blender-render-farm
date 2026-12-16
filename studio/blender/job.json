@@ -1,11 +1,22 @@
 {
-  "script": "studio/blender/manhole_grey.py",
-  "name": "manhole-grey-2",
-  "full": true,
-  "start": 1,
-  "end": 360,
-  "machines": 12,
-  "samples": 8,
-  "res": 540,
-  "fps": 30
+ "script": "studio/blender/manhole.py",
+ "name": "manhole-stills",
+ "full": false,
+ "preview_frames": [
+  1,
+  41,
+  91,
+  121,
+  154,
+  190,
+  229,
+  271,
+  320,
+  383,
+  428,
+  511
+ ],
+ "samples": 8,
+ "res": 540,
+ "fps": 30
 }
