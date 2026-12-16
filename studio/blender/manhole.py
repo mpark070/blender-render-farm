@@ -6,7 +6,6 @@ Run: blender -b -P studio/blender/manhole.py -- --out renders --start 1 --end 56
 """
 import math
 import os
-import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,7 +17,7 @@ from clay import FPS, T0, LAST, add, box, bsdf, empty, light, mat, mesh, opt  # 
 
 # ---- Timeline: seconds per line, and where a line cuts to its next shot (the studio project reads these) ----
 DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 2.43), ("stuck", 2.84), ("cta", 4.17)]
-CUTS = {"hook": [1.1], "weight": [1.4], "why": [1.65], "round": [1.25], "stuck": [1.4], "cta": [2.4]}
+CUTS = {"hook": [1.1], "weight": [1.4], "why": [1.65], "round": [1.25], "stuck": [1.27], "cta": [2.4]}
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes
@@ -273,6 +272,7 @@ def ground(kind, x, deep):
         for sx in (-0.124, 0.124):  # bent back into the wall
             add("cylinder", IRON, (x + sx, 0.48, -0.35 - 0.28 * i), rot=(math.pi / 2, 0, 0), radius=0.012, depth=0.1)
     if deep:
+        plate(poly, GAP + 0.09, 2.0, -0.2, -0.161, WALL, x)  # seen from below: closes the gap between round shaft and frame
         parts += wedges(tube, 2.0, 12.0, ROOF, ROOF + 0.3, WALL, x)
         parts += [box(SLAB, (x, 0, DEEP - 0.1), (5.0, 5.0, 0.2), bevel=0)]
         for cx, cy, sx, sy in ((2.3, 0, 0.2, 5), (-2.3, 0, 0.2, 5), (0, 2.3, 5, 0.2), (0, -2.3, 5, 0.2)):
@@ -456,32 +456,18 @@ for k in ("stuck1", "stuck2"):
     else:
         assert p.xy.length < 0.02 and p.z > -0.03, f"{k}: the round lid did not seat: {p}"
 
-# ---- The 300 pounds land: chips jump off the floor and the hat hops, once ----
+# ---- The 300 pounds land: the hat hops, once ----
 land = next(f for f, _ in hits["floor"])
 hop = hat.location.copy()
 for j in range(0, 10):
     t = j / FPS
     hat.location = hop + Vector((0, 0, max(0.0, 0.75 * t - 4.9 * t * t)))
     hat.keyframe_insert("location", frame=land + j)
-rnd = random.Random(3)
-for i in range(22):
-    ang, out, up, size = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.5, 1.5), rnd.uniform(0.8, 2.0), rnd.uniform(0.006, 0.015)
-    side = rnd.uniform(-0.3, 0.3)  # they start along the edge that hits
-    start = path["floor"][land].to_translation()
-    edge = path["floor"][land].to_3x3() @ Vector((1, 0, 0))
-    chip = box(WALL, (0, 0, 0), (size, size * 0.7, size * 0.6), bevel=0)
-    for j in range(0, 22):
-        t = j / FPS
-        tt = min(t, 2 * up / 9.8)  # then they lie where they fell
-        chip.location = (start.x + edge.x * side + math.cos(ang) * out * tt, start.y + edge.y * side + math.sin(ang) * out * tt, DEEP + size * 0.3 + up * tt - 4.9 * tt * tt)
-        chip.rotation_euler = (ang + 14 * tt, 9 * tt, ang)
-        chip.keyframe_insert("location", frame=land + j)
-        chip.keyframe_insert("rotation_euler", frame=land + j)
-    for f, hidden in ((1, True), (land, False)):
-        chip.hide_render = hidden
-        chip.keyframe_insert("hide_render", frame=f)
-    linear(chip)
 linear(hat)
+for q in (moving["floor"][0], *moving["floor"][0].children):  # until the lid is in frame, its shadow looks like a stain
+    for f, on in ((1, False), (land - 3, True)):
+        q.visible_shadow = on
+        q.keyframe_insert("visible_shadow", frame=f)
 
 # ---- Diagram arrows: the white line is the widest way across the hole, then the width of the round lid ----
 def arrow(x, length, z, wide=0.012):
@@ -549,9 +535,10 @@ for name in X:
         s.data.spot_size, s.data.spot_blend = math.radians(50), 0.3
     else:
         light("POINT", (X[name], -0.1, -1.3), 7, (1, 0.8, 0.55), 0.15)
-fill = light("POINT", (X["up"] + 0.25, -0.35, DEEP + 0.9), 22, (1, 0.86, 0.68), 0.2)  # the worker's lamp: lights the lid and shaft from below
+fill = light("POINT", (X["up"] + 0.25, -0.35, DEEP + 0.9), 34, (1, 0.86, 0.68), 0.2)  # the worker's lamp: lights the lid and shaft from below
 fill.visible_camera = False
-sun = light("SUN", (0, 0, 5), 7.0, (1, 0.84, 0.64), 0.02)
+light("AREA", (X["up"], 0, 2.6), 60, (0.85, 0.93, 1.0), 1.2).visible_camera = False  # soft daylight from above
+sun = light("SUN", (0, 0, 5), 8.5, (1, 0.84, 0.64), 0.02)
 sun.rotation_euler = (math.radians(40), math.radians(-34), 0)
 # Looking up the shaft, a sliver of sun on its wall looked like a glitch: shade that one set from the sun
 shade = box(WALL, Vector((X["up"], 0, 0)) + sun.rotation_euler.to_matrix() @ Vector((0, 0, 9)), (3, 3, 0.05), rot=sun.rotation_euler, bevel=0)

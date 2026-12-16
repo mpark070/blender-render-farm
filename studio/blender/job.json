@@ -1,6 +1,6 @@
 {
  "script": "studio/blender/manhole.py",
- "name": "manhole-test-r3",
+ "name": "manhole-test-r3b",
  "full": false,
  "ranges": [
   "1-15",
@@ -53,14 +53,12 @@
   5,
   95,
   108,
-  126,
-  128,
-  131,
-  135,
-  170,
-  290,
-  330,
-  450,
-  500
+  118,
+  124,
+  130,
+  400,
+  411,
+  413,
+  450
  ]
 }
