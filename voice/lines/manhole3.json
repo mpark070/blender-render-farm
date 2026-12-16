@@ -1,0 +1,5 @@
+[
+ ["round", "But a round cover is always wider than its hole.", ["round", "wider", "hole"]],
+ ["stuck", "So turn it any way you like... it can't fall in!", ["turn", "fall"]],
+ ["cta", "Now, what about this curvy triangle? Comment falls... or stuck!", ["curvy", "triangle", "falls", "stuck"]]
+]
