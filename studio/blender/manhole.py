@@ -17,8 +17,8 @@ import clay  # noqa: E402
 from clay import FPS, T0, LAST, add, box, bsdf, empty, light, mat, mesh, opt  # noqa: E402
 
 # ---- Timeline: seconds per line, and where a line cuts to its next shot (the studio project reads these) ----
-DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 2.2), ("stuck", 2.87), ("cta", 3.65)]
-CUTS = {"hook": [], "weight": [1.85], "why": [], "round": [], "stuck": [1.4], "cta": []}
+DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 1.95), ("stuck", 2.87), ("cta", 3.65)]
+CUTS = {"hook": [1.9], "weight": [1.85], "why": [1.65], "round": [], "stuck": [1.4], "cta": [1.62]}
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes
@@ -134,9 +134,9 @@ ROAD = asphalt()
 STRIPE = speckle("stripe", (0.35, 0.34, 0.32), (0.75, 0.74, 0.70), 45, 0.7, 0.4, lo=0.3, hi=0.45)
 IRON = speckle("iron", (0.22, 0.22, 0.23), (0.30, 0.30, 0.31), 120, 0.5, 0.15, metal=0.6, dist=0.001)
 WALL = speckle("wall", (0.36, 0.34, 0.31), (0.45, 0.43, 0.40), 9, 0.85, 0.3, dist=0.01)
-PAINT = {"square": speckle("orange", (0.80, 0.16, 0.02), (0.95, 0.27, 0.04), 12, 0.42, 0.15, dist=0.002),
-         "round": speckle("teal", (0.01, 0.33, 0.33), (0.02, 0.48, 0.46), 12, 0.42, 0.15, dist=0.002),
-         "rounded": speckle("yellow", (0.85, 0.48, 0.02), (0.98, 0.62, 0.05), 12, 0.42, 0.15, dist=0.002)}
+PAINT = {"square": speckle("orange", (0.86, 0.20, 0.025), (0.93, 0.25, 0.035), 40, 0.38, 0.15, dist=0.002),
+         "round": speckle("teal", (0.012, 0.39, 0.385), (0.018, 0.45, 0.435), 40, 0.38, 0.15, dist=0.002),
+         "rounded": speckle("yellow", (0.91, 0.54, 0.03), (0.97, 0.60, 0.04), 40, 0.38, 0.15, dist=0.002)}
 STEEL = mat("steel", (0.25, 0.25, 0.27), rough=0.35, metal=0.9, bump=0, sss=0)
 HAT = mat("hat", (0.95, 0.62, 0.02), rough=0.35, bump=0, sss=0)
 LINE = mat("line", (1, 1, 1), bump=0, sss=0, emit=3.0)
@@ -241,7 +241,7 @@ SHOTS = [
     ("up", at("weight"), at("weight", C["weight"][0]) - 1, "square", at("weight", 1.0), lambda t: 45, lambda t: sway(1.5, t)),
     ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.5), lambda t: 45, lambda t: sway(1.2, t)),
     ("why", at("why"), LAST("why"), "square", at("why", 2.72), lambda t: 45 * ease((t - 1.65) / 0.8), lambda t: 0),
-    ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.2), lambda t: 0),
+    ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.0), lambda t: 0),
     ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: -3),
     ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.75), lambda t: -35, lambda t: 2.5),
     ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.4), lambda t: sway(2.5, t - 3.65 + 0.75)),
@@ -295,7 +295,7 @@ hx = X["floor"]
 dome = [(0.125 * math.cos(a), 0.125 * math.sin(a) * 0.95) for a in (math.pi / 2 * i / 8 for i in range(9))]
 hat = clay.revolve("hat", [(0.165, 0.0), (0.165, 0.008), (0.127, 0.014)] + [(r, z + 0.014) for r, z in dome[1:-1]] + [(0.002, 0.134), (0.002, 0.0)], HAT, segs=32)
 fix(hat)
-hat.location = (hx - 0.62, 0.42, DEEP + 0.002)
+hat.location = (hx - 0.145, 0.59, DEEP + 0.002)
 prism("ridge", [([(0.134 * math.cos(math.pi * i / 16), 0.137 * math.sin(math.pi * i / 16)) for i in range(17)], 0, 1, -0.014, 0.014)], HAT, 0, parent=hat)
 hat.children[0].rotation_euler.x = math.pi / 2
 hat.children[0].location = (0, 0, 0.014)
@@ -350,11 +350,13 @@ linear(b_)
 
 # ---- Cameras: still, except for a short shake on a heavy hit ----
 street = ((-0.95, -2.3, 2.75), (0, 0, 0.02), 50)
-CAMS = {"hook": street, "cta": street, "stuck1": street, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.03), 50),
+CAMS = {"hook": street, "cta": ((-0.95, -2.3, 2.75), (0, 0, 0.14), 66), "stuck1": street, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.03), 50),
         "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP + 0.16), 31),
-        "why": ((0, -0.01, 14), (0, 0, 0), 235), "round": ((0, -0.01, 14), (0, 0, 0), 235)}
-for name, f0, f1, kind, *_ in SHOTS:
-    (px, py, pz), (ax, ay, az), lens = CAMS[name]
+        "why": ((0, -0.01, 14), (0, 0, 0), 235), "round": ((0, -0.01, 14), (0, 0, 0), 290)}
+# The second framing of a line: same place and angle, tighter or wider, from the line's cut on
+PUNCH = {"hook": ((-0.95, -2.3, 2.75), (0, 0, -0.05), 74), "why": ((0, -0.01, 14), (0, 0, 0), 290), "cta": street}
+for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k][0]), v) for k, v in PUNCH.items()]:
+    (px, py, pz), (ax, ay, az), lens = view
     cd = bpy.data.cameras.new(name)
     cd.lens, cd.clip_start = lens, 0.02
     c = bpy.data.objects.new(name, cd)
@@ -379,7 +381,7 @@ for name in X:
         s.data.spot_size, s.data.spot_blend = math.radians(50), 0.3
     else:
         light("POINT", (X[name], -0.1, -1.3), 7, (1, 0.8, 0.55), 0.15)
-sun = light("SUN", (0, 0, 5), 4.2, (1, 0.86, 0.68), 0.035)
+sun = light("SUN", (0, 0, 5), 5.4, (1, 0.86, 0.68), 0.035)
 sun.rotation_euler = (math.radians(40), math.radians(-34), 0)
 scn.world = bpy.data.worlds.new("sky")
 scn.world.use_nodes = True
