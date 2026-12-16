@@ -5,14 +5,14 @@ exec(src.split("# ---- Shots:")[0])
 bpy.ops.rigidbody.world_add()
 w = scn.rigidbody_world
 w.substeps_per_frame, w.solver_iterations = 60, 60
-END_ = 100
+END_ = 75
 w.point_cache.frame_start, w.point_cache.frame_end = 1, END_
 runs = []
-for lean in (3, 8, 14, 20, 28):
-    for off in (-0.10, -0.05, 0.0, 0.05):
-        for fr in (0.45, 0.2):
+for lean in (3, 12):
+    for off in (-0.24, -0.18, -0.12, 0.12, 0.18, 0.24):
+        for fr in (0.12,):
             x = 4.0 * len(runs)
-            for p in wedges(outline("round"), GAP, 2.0, -0.16, 0.0, ROAD, x) + wedges(outline("round"), OPEN, GAP, -0.16, -TH - 0.001, IRON, x):
+            for p in wedges(outline("round")[::2], GAP + 0.002, 2.0, -0.16, 0.0, ROAD, x) + wedges(outline("round")[::2], OPEN, GAP, -0.16, -TH - 0.001, IRON, x):
                 body(p).friction = fr
             o = prism("lid", [(outline("round"), 0, 1, -TH / 2, TH / 2)], IRON, x)
             m, _ = hang("round", x, 45, lean)
