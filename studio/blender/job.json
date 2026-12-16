@@ -1,6 +1,6 @@
 {
   "script": "studio/blender/manhole_grey.py",
-  "name": "manhole-grey",
+  "name": "manhole-grey-2",
   "full": true,
   "start": 1,
   "end": 360,

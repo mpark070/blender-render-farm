@@ -65,7 +65,7 @@ def lifted(t, x, lean):
     up = ease((t - 0.6) / 1.5)  # hinge up on its near edge
     go = ease((t - 2.0) / 1.2)  # then off the road, over the hole, turning 45 degrees
     yaw = math.radians(45) * go
-    s = max(t - 2.0, 0.0)  # hanging free it swings a little, and settles
+    s = max(t - 2.1, 0.0)  # (starts where the two branches below meet) hanging free it swings a little, and settles
     swing = math.radians(4.5) * min(s / 0.3, 1) * math.exp(-1.3 * s) * math.sin(2 * math.pi * s / 1.1) + math.radians(lean) * ease((t - 3.0) / 0.8)
     rot = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(math.radians(90) * up + swing, 3, "X")
     if t < 2.1:
@@ -166,11 +166,11 @@ assert end["round"] > -0.2, f"round lid fell through: {end}"
 # ---- Camera and light ----
 for shot, x in (("square", 0.0), ("round", 30.0)):
     cd = bpy.data.cameras.new(shot)
-    cd.lens = 42
+    cd.lens = 64
     c = bpy.data.objects.new(shot, cd)
     scn.collection.objects.link(c)
     c.location = (x - 0.85, -2.25, 2.75)
-    c.rotation_euler = (Vector((x, 0, 0.12)) - c.location).to_track_quat("-Z", "Y").to_euler()
+    c.rotation_euler = (Vector((x, 0, 0.16)) - c.location).to_track_quat("-Z", "Y").to_euler()
     mk = scn.timeline_markers.new(shot, frame=T0[shot])
     mk.camera = c
     if scn.camera is None:
