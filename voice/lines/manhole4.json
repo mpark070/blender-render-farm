@@ -1,0 +1,35 @@
+[
+ [
+  "cta_a",
+  "Now, what about this curvy triangle? Comment: falls... or stuck!",
+  [
+   "curvy",
+   "triangle",
+   "comment",
+   "falls",
+   "stuck"
+  ]
+ ],
+ [
+  "cta_b",
+  "Now, what about this curvy triangle? Comment it. Falls, or stuck?",
+  [
+   "curvy",
+   "triangle",
+   "comment",
+   "falls",
+   "stuck"
+  ]
+ ],
+ [
+  "cta_c",
+  "Now, what about this curvy triangle? Tell me in the comments. Falls, or stuck?",
+  [
+   "curvy",
+   "triangle",
+   "comments",
+   "falls",
+   "stuck"
+  ]
+ ]
+]
