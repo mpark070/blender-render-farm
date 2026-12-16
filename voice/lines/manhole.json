@@ -1,7 +1,7 @@
 [
  ["hook", "A square manhole cover can fall down its own hole!", ["square", "fall", "hole"]],
  ["weight", "That's up to three hundred pounds of iron, dropping on whoever's working below.", ["pounds", "below"]],
- ["why", "Because corner to corner, the hole is wider than the cover.", ["corner", "wider"]],
+ ["why", "The hole is widest corner to corner... so turn the cover, and it slips through.", ["corner", "widest", "slips"]],
  ["round", "But a circle is the same width every way.", ["circle", "width"]],
  ["stuck", "So turn it any way you like... it always gets stuck!", ["stuck"]],
  ["cta", "Now, what about a rounded triangle? Comment falls... or stuck!", ["triangle", "falls", "stuck"]]
