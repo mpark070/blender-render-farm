@@ -244,7 +244,7 @@ SHOTS = [
     ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 0.87), lambda t: 45, lambda t: sway(1.2, t + 0.63)),
     ("why", at("why"), LAST("why"), "square", at("why", 2.72), lambda t: 45 * ease((t - 1.65) / 0.8), lambda t: 0),
     ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.4), lambda t: 0),
-    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.25), lambda t: 45, lambda t: 0.6),
+    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.7), lambda t: -15 + 60 * ease(t / 0.65), lambda t: 0.6),
     ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.5), lambda t: -35, lambda t: 3, -0.18),
     ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.8), lambda t: sway(2.5, t - 4.07 + 0.75)),
 ]
