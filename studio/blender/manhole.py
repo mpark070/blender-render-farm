@@ -89,7 +89,7 @@ def prism(name, parts, m, x=0.0, parent=None, bevel=0.0):
 
 
 # ---- Materials ----
-def speckle(name, a, b, scale, rough, bump, metal=0.0, dist=0.004, detail=8, lo=0.42, hi=0.6):
+def speckle(name, a, b, scale, rough, bump, metal=0.0, dist=0.004, detail=8, lo=0.42, hi=0.6, world=False):
     """Two colours mixed by fine noise, with matching bumps: asphalt, concrete, worn paint."""
     m = mat(name, a, rough=rough, metal=metal, bump=0, sss=0)
     nt, p = m.node_tree, bsdf(m)
@@ -98,7 +98,8 @@ def speckle(name, a, b, scale, rough, bump, metal=0.0, dist=0.004, detail=8, lo=
     rp.color_ramp.elements[0].position, rp.color_ramp.elements[1].position = lo, hi
     rp.color_ramp.elements[0].color, rp.color_ramp.elements[1].color = (*a, 1), (*b, 1)
     bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = bump, dist
-    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    geo = nt.nodes.new("ShaderNodeNewGeometry")  # world: for boxes, whose own coordinates are stretched
+    nt.links.new(geo.outputs["Position"] if world else tc.outputs["Object"], nz.inputs["Vector"])
     nt.links.new(nz.outputs["Fac"], rp.inputs["Fac"])
     nt.links.new(rp.outputs["Color"], p.inputs["Base Color"])
     nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
@@ -221,7 +222,7 @@ def concrete(name, blocks):
 
 
 ROAD = asphalt()
-STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 45, 0.7, 0.4, lo=0.34, hi=0.46)
+STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 45, 0.7, 0.4, lo=0.34, hi=0.46, world=True)
 IRON = speckle("iron", (0.30, 0.295, 0.29), (0.40, 0.395, 0.385), 130, 0.5, 0.2, metal=0.5, dist=0.001)
 WALL, BLOCKS = concrete("wall", False), concrete("blocks", True)
 PAINT = {"square": painted("orange", (0.72, 0.15, 0.016)), "round": painted("teal", (0.010, 0.30, 0.29)), "rounded": painted("yellow", (0.80, 0.43, 0.02))}
@@ -231,7 +232,7 @@ LINE = mat("line", (1, 1, 1), bump=0, sss=0, emit=3.0)
 
 
 # ---- One set: road with a hole, shaft, chamber; and its lid ----
-def wedges(poly, inner, outer, z0, z1, m, x):
+def plate(poly, inner, outer, z0, z1, m, x):
     """A plate with a hole as convex wedges, so each is its own exact collision shape."""
     out, n = [], len(poly)
     for i in range(n):
@@ -245,10 +246,21 @@ def wedges(poly, inner, outer, z0, z1, m, x):
 
 
 def ground(kind, x, deep):
-    poly = outline(kind)[::2] if kind == "round" else outline(kind)
+    poly = outline(kind)
+    tube = outline("round")
+
+    def wedges(shape, *a):
+        """Round plates collide as 32 flat sides (tested drops), but are drawn with 64."""
+        if len(shape) < 60:
+            return plate(shape, *a)
+        plate(shape, *a)
+        coarse = plate(shape[::2], *a)
+        for o in coarse:
+            o.hide_render = True
+        return coarse
+
     parts = wedges(poly, GAP + 0.09, 26, -0.16, 0.0, ROAD, x)
     parts += wedges(poly, GAP, GAP + 0.09, -0.16, 0.003, IRON, x) + wedges(poly, OPEN, GAP, -0.16, -TH - 0.001, IRON, x)
-    tube = outline("round")[::2]
     parts += wedges(tube, 1.5, 2.0, ROOF, -0.16, WALL, x)  # the shaft is wider than any opening
     box(STRIPE, (x + 0.3, 1.28, 0.002), (9, 0.34, 0.004), rot=(0, 0, math.radians(-9)), bevel=0)
     for i in range(4):  # ladder rungs on the shaft wall
