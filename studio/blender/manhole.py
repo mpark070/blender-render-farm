@@ -23,6 +23,7 @@ LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes
 scn.cycles.sample_clamp_indirect = 4.0
+scn.view_settings.exposure = 0.55
 
 W, TH = 0.65, 0.04  # lid width (side / diameter), thickness
 GAP, OPEN = 1.02, 0.88  # recess and opening under the lip, relative to the lid
@@ -175,7 +176,7 @@ def painted(name, color):
     ln(nz.outputs["Fac"], total.inputs[1])
     ramp(wear, (0.70, 0.0), (0.76, 1.0))
     ln(total.outputs[0], wear.inputs["Fac"])
-    ramp(dirt, (0.32, tuple(c * 0.45 for c in color)), (0.52, color))
+    ramp(dirt, (0.28, tuple(c * 0.66 for c in color)), (0.62, color))
     ln(nz.outputs["Fac"], dirt.inputs["Fac"])
     mix.inputs[2].default_value = (0.52, 0.49, 0.45, 1)
     ln(wear.outputs["Color"], mix.inputs[0])
@@ -191,25 +192,29 @@ def painted(name, color):
     return m
 
 
-def concrete(name, blocks):
-    """Stained concrete; with blocks, laid in courses with mortar joints."""
+def concrete(name, joints=None):
+    """Stained concrete; joints: "wall" lays it in blocks, "slab" casts a floor or ceiling in wide panels."""
     m = mat(name, (0.3, 0.29, 0.27), rough=0.9, bump=0, sss=0)
     ln, p = m.node_tree.links.new, bsdf(m)
     geo, nz, rp, bp = nodes(m, "NewGeometry", "TexNoise", "ValToRGB", "Bump")
-    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value, nz.inputs["Roughness"].default_value = 7, 14, 0.72
-    ramp(rp, (0.3, (0.17, 0.155, 0.135)), (0.7, (0.46, 0.44, 0.40)))
+    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value, nz.inputs["Roughness"].default_value = 16, 12, 0.7
+    ramp(rp, (0.3, (0.25, 0.24, 0.22)), (0.7, (0.42, 0.41, 0.385)))
     ln(geo.outputs["Position"], nz.inputs["Vector"])
     ln(nz.outputs["Fac"], rp.inputs["Fac"])
     color, height = rp.outputs["Color"], nz.outputs["Fac"]
-    if blocks:
+    if joints:
         sep, along, com, br = nodes(m, "SeparateXYZ", "Math", "CombineXYZ", "TexBrick")
         ln(geo.outputs["Position"], sep.inputs[0])
-        ln(sep.outputs["X"], along.inputs[0])  # walls run along x or along y: the sum follows either
-        ln(sep.outputs["Y"], along.inputs[1])
-        ln(along.outputs[0], com.inputs["X"])
-        ln(sep.outputs["Z"], com.inputs["Y"])
+        if joints == "wall":  # walls run along x or along y: the sum follows either
+            ln(sep.outputs["X"], along.inputs[0])
+            ln(sep.outputs["Y"], along.inputs[1])
+            ln(along.outputs[0], com.inputs["X"])
+            ln(sep.outputs["Z"], com.inputs["Y"])
+        else:
+            ln(sep.outputs["X"], com.inputs["X"])
+            ln(sep.outputs["Y"], com.inputs["Y"])
         ln(com.outputs[0], br.inputs["Vector"])
-        br.inputs["Scale"].default_value, br.inputs["Mortar Size"].default_value = 1.3, 0.014
+        br.inputs["Scale"].default_value, br.inputs["Mortar Size"].default_value = (1.3, 0.014) if joints == "wall" else (0.6, 0.008)
         br.inputs["Color1"].default_value, br.inputs["Color2"].default_value = (1, 1, 1, 1), (0.72, 0.72, 0.72, 1)
         br.inputs["Mortar"].default_value = (0.35, 0.35, 0.35, 1)
         color = mult(m, color, br.outputs["Color"])
@@ -222,9 +227,9 @@ def concrete(name, blocks):
 
 
 ROAD = asphalt()
-STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 45, 0.7, 0.4, lo=0.34, hi=0.46, world=True)
+STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 110, 0.7, 0.4, lo=0.27, hi=0.37, world=True)
 IRON = speckle("iron", (0.30, 0.295, 0.29), (0.40, 0.395, 0.385), 130, 0.5, 0.2, metal=0.5, dist=0.001)
-WALL, BLOCKS = concrete("wall", False), concrete("blocks", True)
+WALL, BLOCKS, SLAB = concrete("wall"), concrete("blocks", "wall"), concrete("slab", "slab")
 PAINT = {"square": painted("orange", (0.72, 0.15, 0.016)), "round": painted("teal", (0.010, 0.30, 0.29)), "rounded": painted("yellow", (0.80, 0.43, 0.02))}
 STEEL = mat("steel", (0.25, 0.25, 0.27), rough=0.35, metal=0.9, bump=0, sss=0)
 HAT = mat("hat", (0.95, 0.62, 0.02), rough=0.35, bump=0, sss=0)
@@ -268,8 +273,8 @@ def ground(kind, x, deep):
         for sx in (-0.124, 0.124):  # bent back into the wall
             add("cylinder", IRON, (x + sx, 0.48, -0.35 - 0.28 * i), rot=(math.pi / 2, 0, 0), radius=0.012, depth=0.1)
     if deep:
-        parts += wedges(tube, 2.0, 12.0, ROOF, ROOF + 0.3, WALL, x)
-        parts += [box(WALL, (x, 0, DEEP - 0.1), (5.0, 5.0, 0.2), bevel=0)]
+        parts += wedges(tube, 2.0, 12.0, ROOF, ROOF + 0.3, SLAB, x)
+        parts += [box(SLAB, (x, 0, DEEP - 0.1), (5.0, 5.0, 0.2), bevel=0)]
         for cx, cy, sx, sy in ((2.3, 0, 0.2, 5), (-2.3, 0, 0.2, 5), (0, 2.3, 5, 0.2), (0, -2.3, 5, 0.2)):
             parts.append(box(BLOCKS, (x + cx, cy, (ROOF + DEEP) / 2), (sx, sy, ROOF - DEEP), bevel=0))
     else:
@@ -362,6 +367,9 @@ for i, (name, f0, f1, kind, rel, yaw, swing, *off) in enumerate(SHOTS):
     o = lid(kind, x)
     line = next(k for k in T0 if T0[k] <= f0 <= LAST(k))
     diagram = name in ("why", "round")
+    if diagram:  # its shadow swept the road: bigger than the lid itself
+        for q in (o, *o.children):
+            q.visible_shadow = False
     cable = None
     if not diagram:
         cable = empty("cable")
@@ -449,10 +457,10 @@ for k in ("stuck1", "stuck2"):
         assert p.xy.length < 0.02 and p.z > -0.03, f"{k}: the round lid did not seat: {p}"
 
 # ---- Diagram arrows: the white line is the widest way across the hole, then the width of the round lid ----
-def arrow(x, length, z):
+def arrow(x, length, z, wide=0.012):
     root = empty("arrow", (x, 0, z))
     h = 0.05
-    box(LINE, (0, 0, 0), (length - h, 0.012, 0.004), parent=root, bevel=0)
+    box(LINE, (0, 0, 0), (length - h, wide, 0.004), parent=root, bevel=0)
     for s in (1, -1):
         mesh("head", [(s * length / 2, 0, 0), (s * (length / 2 - h), 0.028, 0), (s * (length / 2 - h), -0.028, 0)], [(0, 1, 2)], LINE, root)
     for c in root.children:
@@ -468,7 +476,7 @@ for c in a.children:  # gone in one frame as the lid drops: shrinking it smeared
     for f, hidden in ((1, False), (at("why", 2.72), True)):
         c.hide_render = hidden
         c.keyframe_insert("hide_render", frame=f)
-b_ = arrow(X["round"], W, 0.95)
+b_ = arrow(X["round"], W, 0.95, 0.006)  # thin: the lid it measures is thin too
 for f in range(T0["round"], LAST("round") + 1):
     b_.rotation_euler.z = math.radians(SHOTS[4][5]((f - T0["round"]) / FPS))
     b_.keyframe_insert("rotation_euler", frame=f)
@@ -508,6 +516,8 @@ for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k
 for name in X:
     if name in ("up", "floor"):
         light("AREA", (X[name] - 1.3, 1.3, ROOF - 0.15), 95, (1, 0.72, 0.42), 0.4).rotation_euler = (math.radians(-35), math.radians(-35), 0)
+        if name == "up":  # seen from below, daylight through the hole drew a bright triangle on the shaft
+            continue
         s = light("SPOT", (X[name], 0, 2.2), 900, (0.85, 0.93, 1.0), 0.1)
         s.data.spot_size, s.data.spot_blend = math.radians(50), 0.3
     else:
@@ -519,7 +529,7 @@ sun.rotation_euler = (math.radians(40), math.radians(-34), 0)
 scn.world = bpy.data.worlds.new("sky")
 scn.world.use_nodes = True
 bg = scn.world.node_tree.nodes["Background"]
-bg.inputs[0].default_value, bg.inputs[1].default_value = (0.50, 0.65, 0.92, 1), 0.7
+bg.inputs[0].default_value, bg.inputs[1].default_value = (0.60, 0.69, 0.86, 1), 0.7
 
 scn.frame_start, scn.frame_end = clay.START, clay.END
 if not opt.get("probe"):
