@@ -2,7 +2,7 @@
 Shot 1: the square lid drops through its own hole. Shot 2: the round lid, dropped the same way, can't.
 Until the release the lid is keyed by hand; after it, it is a real rigid-body simulation (Bullet), baked to keys.
 Units: 1 = 1 m. Still camera. Grey on purpose: this is for judging motion, not looks.
-Run: blender -b -P studio/blender/manhole_grey.py -- --out renders --start 1 --end 405 [--samples 4] [--res 540] [--probe 1]
+Run: blender -b -P studio/blender/manhole_grey.py -- --out renders --start 1 --end 360 [--samples 4] [--res 540] [--probe 1]
 """
 import math
 import os
@@ -15,7 +15,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 import clay  # noqa: E402
 from clay import FPS, T0, add, box, empty, light, mat, mesh, opt  # noqa: E402
 
-LENGTH = clay.setup([("square", 6.0), ("round", 7.5)])
+LENGTH = clay.setup([("square", 6.0), ("round", 6.0)])
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes and reads as jerky
 LID, GAP, SEAT, TH = 0.65, 0.66, 0.60, 0.04  # lid size, recess, opening under it, thickness
@@ -111,7 +111,7 @@ w.substeps_per_frame, w.solver_iterations = 60, 60
 w.point_cache.frame_start, w.point_cache.frame_end = 1, LENGTH
 scn.frame_start, scn.frame_end = 1, LENGTH
 lids = {}
-for shot, sides, x, lean in (("square", 4, 0.0, 0.0), ("round", 64, 30.0, 3.0)):
+for shot, sides, x, lean in (("square", 4, 0.0, 0.0), ("round", 64, 30.0, -3.0)):
     solid = ring(sides, GAP / 2, 9.0, -TH, 0.0, ROAD, x) + ring(sides, SEAT / 2, 0.8, -0.16, -TH, RIM, x)
     solid += ring(sides, 0.5, 0.7, DEEP, -0.16, WELL, x) + [box(WELL, (x, 0, DEEP - 0.1), (2, 2, 0.2), bevel=0)]
     for o in solid:
