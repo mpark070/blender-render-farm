@@ -108,35 +108,123 @@ def speckle(name, a, b, scale, rough, bump, metal=0.0, dist=0.004, detail=8, lo=
 
 
 
+def nodes(m, *names):
+    return [m.node_tree.nodes.new("ShaderNode" + n) for n in names]
+
+
+def ramp(node, *stops):
+    els = node.color_ramp.elements
+    while len(els) < len(stops):
+        els.new(0.5)
+    for el, (pos, c) in zip(els, stops):
+        el.position, el.color = pos, (*c, 1) if isinstance(c, tuple) else (c, c, c, 1)
+
+
+def mult(m, a, b):
+    """Colour a times colour b."""
+    x, = nodes(m, "MixRGB")
+    x.blend_type, x.inputs[0].default_value = "MULTIPLY", 1
+    m.node_tree.links.new(a, x.inputs[1])
+    m.node_tree.links.new(b, x.inputs[2])
+    return x.outputs[0]
+
+
 def asphalt():
-    """Small stones of mixed greys set in dark tar."""
-    m = mat("road", (0.1, 0.1, 0.1), rough=0.75, bump=0, sss=0)
-    nt, p = m.node_tree, bsdf(m)
-    tc, vo, sep, rp, bp = (nt.nodes.new("ShaderNode" + n) for n in ("TexCoord", "TexVoronoi", "SeparateColor", "ValToRGB", "Bump"))
-    vo.inputs["Scale"].default_value = 75
-    els = rp.color_ramp.elements
-    els[0].position, els[1].position = 0.0, 1.0
-    els[0].color, els[1].color = (0.05, 0.052, 0.058, 1), (0.24, 0.235, 0.23, 1)
-    mid = els.new(0.75)
-    mid.color = (0.11, 0.11, 0.115, 1)
+    """Small dark stones, only a few of them pale, with soft lighter and darker patches from wear."""
+    m = mat("road", (0.1, 0.1, 0.1), rough=0.8, bump=0, sss=0)
+    ln, p = m.node_tree.links.new, bsdf(m)
+    tc, vo, sep, rp, bp, nz, pr = nodes(m, "TexCoord", "TexVoronoi", "SeparateColor", "ValToRGB", "Bump", "TexNoise", "ValToRGB")
+    vo.inputs["Scale"].default_value = 135
+    ramp(rp, (0.0, (0.045, 0.046, 0.05)), (0.8, (0.085, 0.085, 0.088)), (1.0, (0.15, 0.147, 0.142)))
+    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 1.7, 6
+    ramp(pr, (0.35, 0.72), (0.65, 1.15))
     bp.invert = True
-    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.5, 0.004
-    nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
-    nt.links.new(vo.outputs["Color"], sep.inputs[0])
-    nt.links.new(sep.outputs[0], rp.inputs["Fac"])
-    nt.links.new(rp.outputs["Color"], p.inputs["Base Color"])
-    nt.links.new(vo.outputs["Distance"], bp.inputs["Height"])
-    nt.links.new(bp.outputs["Normal"], p.inputs["Normal"])
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.6, 0.003
+    for t in (vo, nz):
+        ln(tc.outputs["Object"], t.inputs["Vector"])
+    ln(vo.outputs["Color"], sep.inputs[0])
+    ln(sep.outputs[0], rp.inputs["Fac"])
+    ln(nz.outputs["Fac"], pr.inputs["Fac"])
+    ln(mult(m, rp.outputs["Color"], pr.outputs["Color"]), p.inputs["Base Color"])
+    ln(vo.outputs["Distance"], bp.inputs["Height"])
+    ln(bp.outputs["Normal"], p.inputs["Normal"])
+    return m
+
+
+def painted(name, color):
+    """Painted cast iron: pitted, dirty, and rubbed to bare metal along edges and studs."""
+    m = mat(name, color, rough=0.45, bump=0, sss=0)
+    ln, p = m.node_tree.links.new, bsdf(m)
+    tc, nz, fine, bv, geo, dot, edge, chip, total, wear, dirt, mix, bp, rr = nodes(
+        m, "TexCoord", "TexNoise", "TexNoise", "Bevel", "NewGeometry", "VectorMath", "Math", "Math", "Math", "ValToRGB", "ValToRGB", "MixRGB", "Bump", "MapRange")
+    for t, sc, d in ((nz, 22, 10), (fine, 170, 4)):
+        t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = sc, d
+        ln(tc.outputs["Object"], t.inputs["Vector"])
+    bv.samples = 4
+    bv.inputs["Radius"].default_value = 0.005
+    dot.operation = "DOT_PRODUCT"
+    ln(bv.outputs["Normal"], dot.inputs[0])
+    ln(geo.outputs["Normal"], dot.inputs[1])
+    edge.operation, edge.inputs[0].default_value = "SUBTRACT", 1.0  # 0 on flat faces, higher at edges
+    ln(dot.outputs["Value"], edge.inputs[1])
+    chip.operation, chip.inputs[1].default_value, chip.inputs[2].default_value = "MULTIPLY_ADD", 3.5, 0.0
+    ln(edge.outputs[0], chip.inputs[0])
+    total.operation = "ADD"
+    ln(chip.outputs[0], total.inputs[0])
+    ln(nz.outputs["Fac"], total.inputs[1])
+    ramp(wear, (0.70, 0.0), (0.76, 1.0))
+    ln(total.outputs[0], wear.inputs["Fac"])
+    ramp(dirt, (0.32, tuple(c * 0.45 for c in color)), (0.52, color))
+    ln(nz.outputs["Fac"], dirt.inputs["Fac"])
+    mix.inputs[2].default_value = (0.30, 0.28, 0.26, 1)
+    ln(wear.outputs["Color"], mix.inputs[0])
+    ln(dirt.outputs["Color"], mix.inputs[1])
+    ln(mix.outputs[0], p.inputs["Base Color"])
+    ln(wear.outputs["Color"], p.inputs["Metallic"])
+    rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = 0.6, 0.32
+    ln(nz.outputs["Fac"], rr.inputs["Value"])
+    ln(rr.outputs["Result"], p.inputs["Roughness"])
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.45, 0.0015
+    ln(fine.outputs["Fac"], bp.inputs["Height"])
+    ln(bp.outputs["Normal"], p.inputs["Normal"])
+    return m
+
+
+def concrete(name, blocks):
+    """Stained concrete; with blocks, laid in courses with mortar joints."""
+    m = mat(name, (0.3, 0.29, 0.27), rough=0.9, bump=0, sss=0)
+    ln, p = m.node_tree.links.new, bsdf(m)
+    geo, nz, rp, bp = nodes(m, "NewGeometry", "TexNoise", "ValToRGB", "Bump")
+    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value, nz.inputs["Roughness"].default_value = 7, 14, 0.72
+    ramp(rp, (0.3, (0.17, 0.155, 0.135)), (0.7, (0.46, 0.44, 0.40)))
+    ln(geo.outputs["Position"], nz.inputs["Vector"])
+    ln(nz.outputs["Fac"], rp.inputs["Fac"])
+    color, height = rp.outputs["Color"], nz.outputs["Fac"]
+    if blocks:
+        sep, along, com, br = nodes(m, "SeparateXYZ", "Math", "CombineXYZ", "TexBrick")
+        ln(geo.outputs["Position"], sep.inputs[0])
+        ln(sep.outputs["X"], along.inputs[0])  # walls run along x or along y: the sum follows either
+        ln(sep.outputs["Y"], along.inputs[1])
+        ln(along.outputs[0], com.inputs["X"])
+        ln(sep.outputs["Z"], com.inputs["Y"])
+        ln(com.outputs[0], br.inputs["Vector"])
+        br.inputs["Scale"].default_value, br.inputs["Mortar Size"].default_value = 1.3, 0.014
+        br.inputs["Color1"].default_value, br.inputs["Color2"].default_value = (1, 1, 1, 1), (0.72, 0.72, 0.72, 1)
+        br.inputs["Mortar"].default_value = (0.35, 0.35, 0.35, 1)
+        color = mult(m, color, br.outputs["Color"])
+        height = mult(m, height, br.outputs["Color"])
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.6, 0.012
+    ln(color, p.inputs["Base Color"])
+    ln(height, bp.inputs["Height"])
+    ln(bp.outputs["Normal"], p.inputs["Normal"])
     return m
 
 
 ROAD = asphalt()
-STRIPE = speckle("stripe", (0.35, 0.34, 0.32), (0.75, 0.74, 0.70), 45, 0.7, 0.4, lo=0.3, hi=0.45)
-IRON = speckle("iron", (0.22, 0.22, 0.23), (0.30, 0.30, 0.31), 120, 0.5, 0.15, metal=0.6, dist=0.001)
-WALL = speckle("wall", (0.36, 0.34, 0.31), (0.45, 0.43, 0.40), 9, 0.85, 0.3, dist=0.01)
-PAINT = {"square": speckle("orange", (0.86, 0.20, 0.025), (0.93, 0.25, 0.035), 40, 0.38, 0.15, dist=0.002),
-         "round": speckle("teal", (0.012, 0.39, 0.385), (0.018, 0.45, 0.435), 40, 0.38, 0.15, dist=0.002),
-         "rounded": speckle("yellow", (0.91, 0.54, 0.03), (0.97, 0.60, 0.04), 40, 0.38, 0.15, dist=0.002)}
+STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 45, 0.7, 0.4, lo=0.34, hi=0.46)
+IRON = speckle("iron", (0.16, 0.16, 0.165), (0.30, 0.30, 0.31), 60, 0.42, 0.3, metal=0.8, dist=0.001)
+WALL, BLOCKS = concrete("wall", False), concrete("blocks", True)
+PAINT = {"square": painted("orange", (0.72, 0.15, 0.016)), "round": painted("teal", (0.010, 0.30, 0.29)), "rounded": painted("yellow", (0.80, 0.43, 0.02))}
 STEEL = mat("steel", (0.25, 0.25, 0.27), rough=0.35, metal=0.9, bump=0, sss=0)
 HAT = mat("hat", (0.95, 0.62, 0.02), rough=0.35, bump=0, sss=0)
 LINE = mat("line", (1, 1, 1), bump=0, sss=0, emit=3.0)
@@ -165,11 +253,13 @@ def ground(kind, x, deep):
     box(STRIPE, (x + 0.3, 1.28, 0.002), (9, 0.34, 0.004), rot=(0, 0, math.radians(-9)), bevel=0)
     for i in range(4):  # ladder rungs on the shaft wall
         add("cylinder", IRON, (x + 0.0, 0.44, -0.35 - 0.28 * i), rot=(0, math.pi / 2, 0), radius=0.012, depth=0.26)
+        for sx in (-0.124, 0.124):  # bent back into the wall
+            add("cylinder", IRON, (x + sx, 0.48, -0.35 - 0.28 * i), rot=(math.pi / 2, 0, 0), radius=0.012, depth=0.1)
     if deep:
         parts += wedges(tube, 2.0, 12.0, ROOF, ROOF + 0.3, WALL, x)
         parts += [box(WALL, (x, 0, DEEP - 0.1), (5.0, 5.0, 0.2), bevel=0)]
         for cx, cy, sx, sy in ((2.3, 0, 0.2, 5), (-2.3, 0, 0.2, 5), (0, 2.3, 5, 0.2), (0, -2.3, 5, 0.2)):
-            parts.append(box(WALL, (x + cx, cy, (ROOF + DEEP) / 2), (sx, sy, ROOF - DEEP), bevel=0))
+            parts.append(box(BLOCKS, (x + cx, cy, (ROOF + DEEP) / 2), (sx, sy, ROOF - DEEP), bevel=0))
     else:
         parts += wedges(tube, 1.5, 2.0, DEEP, ROOF, WALL, x) + [box(WALL, (x, 0, DEEP - 0.1), (2, 2, 0.2), bevel=0)]
     return parts
@@ -353,13 +443,19 @@ def arrow(x, length, z):
     box(LINE, (0, 0, 0), (length - h, 0.012, 0.004), parent=root, bevel=0)
     for s in (1, -1):
         mesh("head", [(s * length / 2, 0, 0), (s * (length / 2 - h), 0.028, 0), (s * (length / 2 - h), -0.028, 0)], [(0, 1, 2)], LINE, root)
+    for c in root.children:
+        c.visible_shadow = False
     return root
 
 
 a = arrow(X["why"], W * OPEN * math.sqrt(2), 0.95)
 a.rotation_euler.z = math.radians(45)
-for f, s in ((at("why"), 0.001), (at("why", 0.25), 0.001), (at("why", 0.95), 1.0), (at("why", 2.72), 1.0), (at("why", 2.85), 0.001)):
+for f, s in ((at("why"), 0.001), (at("why", 0.25), 0.001), (at("why", 0.95), 1.0), (LAST("why"), 1.0)):
     clay.key(a, "scale", f, Vector((s, max(s, 0.001), 1)))
+for c in a.children:  # gone in one frame as the lid drops: shrinking it smeared the tips
+    for f, hidden in ((1, False), (at("why", 2.72), True)):
+        c.hide_render = hidden
+        c.keyframe_insert("hide_render", frame=f)
 b_ = arrow(X["round"], W, 0.95)
 for f in range(T0["round"], LAST("round") + 1):
     b_.rotation_euler.z = math.radians(SHOTS[4][5]((f - T0["round"]) / FPS))
@@ -404,12 +500,14 @@ for name in X:
         s.data.spot_size, s.data.spot_blend = math.radians(50), 0.3
     else:
         light("POINT", (X[name], -0.1, -1.3), 7, (1, 0.8, 0.55), 0.15)
-sun = light("SUN", (0, 0, 5), 5.4, (1, 0.86, 0.68), 0.035)
+fill = light("POINT", (X["up"] + 0.25, -0.35, DEEP + 0.9), 22, (1, 0.8, 0.55), 0.2)  # the worker's lamp: lights the lid and shaft from below
+fill.visible_camera = False
+sun = light("SUN", (0, 0, 5), 7.0, (1, 0.84, 0.64), 0.02)
 sun.rotation_euler = (math.radians(40), math.radians(-34), 0)
 scn.world = bpy.data.worlds.new("sky")
 scn.world.use_nodes = True
 bg = scn.world.node_tree.nodes["Background"]
-bg.inputs[0].default_value, bg.inputs[1].default_value = (0.55, 0.67, 0.88, 1), 0.95
+bg.inputs[0].default_value, bg.inputs[1].default_value = (0.50, 0.65, 0.92, 1), 0.7
 
 scn.frame_start, scn.frame_end = clay.START, clay.END
 if not opt.get("probe"):
