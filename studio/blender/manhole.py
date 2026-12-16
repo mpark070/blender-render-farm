@@ -18,7 +18,7 @@ from clay import FPS, T0, LAST, add, box, bsdf, empty, light, mat, mesh, opt  # 
 
 # ---- Timeline: seconds per line, and where a line cuts to its next shot (the studio project reads these) ----
 DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 2.43), ("stuck", 2.8), ("cta", 4.07)]
-CUTS = {"hook": [1.1], "weight": [1.4], "why": [1.65], "round": [], "stuck": [1.4], "cta": [2.4]}
+CUTS = {"hook": [1.1], "weight": [1.4], "why": [1.65], "round": [1.25], "stuck": [1.4], "cta": [2.4]}
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes
@@ -243,8 +243,8 @@ SHOTS = [
     ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.12), lambda t: 45, lambda t: sway(1.2, t)),
     ("why", at("why"), LAST("why"), "square", at("why", 2.72), lambda t: 45 * ease((t - 1.65) / 0.8), lambda t: 0),
     ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.4), lambda t: 0),
-    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: -3, 0.18),
-    ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.6), lambda t: -35, lambda t: -12, -0.24),
+    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: 3, -0.18),
+    ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.5), lambda t: -35, lambda t: 3, -0.18),
     ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.8), lambda t: sway(2.5, t - 4.07 + 0.75)),
 ]
 bpy.ops.rigidbody.world_add()
@@ -360,9 +360,9 @@ street = ((-0.95, -2.3, 2.75), (0, 0, 0.06), 56)
 close = ((-0.95, -2.3, 2.75), (0, 0, 0.12), 68)
 CAMS = {"hook": street, "cta": close, "stuck1": close, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.06), 54),
         "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP + 0.16), 31),
-        "why": ((0, -0.01, 14), (0, 0, 0), 270), "round": ((0, -0.01, 14), (0, 0, 0), 310)}
+        "why": ((0, -0.01, 14), (0, 0, 0), 270), "round": ((0, -0.01, 14), (0, 0, 0), 270)}
 # The second framing of a line: same place and angle, tighter or wider, from the line's cut on
-PUNCH = {"hook": close, "why": ((0, -0.01, 14), (0, 0, 0), 310), "cta": street}
+PUNCH = {"hook": close, "why": ((0, -0.01, 14), (0, 0, 0), 310), "round": ((0, -0.01, 14), (0, 0, 0), 320), "cta": street}
 for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k][0]), v) for k, v in PUNCH.items()]:
     (px, py, pz), (ax, ay, az), lens = view
     cd = bpy.data.cameras.new(name)
