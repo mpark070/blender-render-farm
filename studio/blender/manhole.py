@@ -233,17 +233,18 @@ def linear(o):
 
 
 # ---- Shots: (name, first frame, last frame, lid, release in seconds from the shot's line or None, yaw(t), swing(t)[, metres off centre]) ----
-# Dropped near one edge of its hole, the round lid topples into its seat (offsets found with manhole_sweep.py)
+# The first round drop is dead centre, like the square one: it jams in the rim. The second is nearer one edge, so it topples
+# into its seat (offset found with manhole_sweep.py). It is simulated at 45 degrees, where that was tested, then turned.
 at = lambda line, s=0.0: T0[line] + round(s * FPS)
 sway = lambda a, t: a * math.sin(2 * math.pi * t / 1.9)  # a 0.9 m pendulum swings once in 1.9 s
 C = CUTS
 SHOTS = [
     ("hook", at("hook"), LAST("hook"), "square", at("hook", 1.27), lambda t: 12 + 33 * ease((t + 0.15) / 1.1), lambda t: sway(2.5, t + 0.75)),
     ("up", at("weight"), at("weight", C["weight"][0]) - 1, "square", at("weight", 0.6), lambda t: 45, lambda t: sway(1.5, t)),
-    ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.12), lambda t: 45, lambda t: sway(1.2, t + 0.38)),
+    ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 0.87), lambda t: 45, lambda t: sway(1.2, t + 0.63)),
     ("why", at("why"), LAST("why"), "square", at("why", 2.72), lambda t: 45 * ease((t - 1.65) / 0.8), lambda t: 0),
     ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.4), lambda t: 0),
-    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: 3, -0.18),
+    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.25), lambda t: 45, lambda t: 0.6),
     ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.5), lambda t: -35, lambda t: 3, -0.18),
     ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.8), lambda t: sway(2.5, t - 4.07 + 0.75)),
 ]
@@ -254,7 +255,7 @@ w.point_cache.frame_start, w.point_cache.frame_end = 1, LENGTH
 scn.frame_start, scn.frame_end = 1, LENGTH
 moving, X = {}, {}
 for i, (name, f0, f1, kind, rel, yaw, swing, *off) in enumerate(SHOTS):
-    x = X[name] = 30.0 * i
+    x = X[name] = 30.0 * {"stuck1": 6, "stuck2": 5}.get(name, i)
     parts = ground(kind, x, name in ("up", "floor"))
     o = lid(kind, x)
     line = next(k for k in T0 if T0[k] <= f0 <= LAST(k))
@@ -272,7 +273,7 @@ for i, (name, f0, f1, kind, rel, yaw, swing, *off) in enumerate(SHOTS):
         if off:
             side = m.to_3x3() @ Vector((0, 0, 1)) * off[0]
             m, top = Matrix.Translation(side) @ m, top + side
-        keyed(o, f, m)
+        keyed(o, f, Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(45 - yaw(t)), 4, "Z") @ Matrix.Translation((-x, 0, 0)) @ m if name == "stuck2" else m)
         if cable:
             cable.location = top
             cable.keyframe_insert("location", frame=f)
@@ -280,7 +281,7 @@ for i, (name, f0, f1, kind, rel, yaw, swing, *off) in enumerate(SHOTS):
         for p in parts:
             body(p)
         b = body(o, "ACTIVE", 60)
-        if kind == "round":
+        if off:  # the seating drop needs a slippery rim
             for q in (*parts, o):
                 q.rigid_body.friction = 0.12
         b.kinematic = True
@@ -316,11 +317,9 @@ for f in range(1, LENGTH + 1):
     for k, (o, *_r) in moving.items():
         path[k][f] = o.evaluated_get(dg).matrix_world.copy()
 bpy.ops.rigidbody.world_remove()
-# A round hole is the same from every side, so the second round drop is the first one turned to its own angle.
-(_, _, _, r1), (_, _, _, r2) = moving["stuck1"], moving["stuck2"]
-turn = Matrix.Translation((X["stuck2"], 0, 0)) @ Matrix.Rotation(math.radians(-35 - 45), 4, "Z") @ Matrix.Translation((-X["stuck1"], 0, 0))
-for f in range(moving["stuck2"][1] - 2, LENGTH + 1):
-    path["stuck2"][f] = turn @ path["stuck1"][min(max(f - r2 + r1, T0["stuck"]), LENGTH)]
+# A round hole is the same from every side, so turning a finished drop about the hole's middle is still correct physics.
+turn = Matrix.Translation((X["stuck2"], 0, 0)) @ Matrix.Rotation(math.radians(-35 - 45), 4, "Z") @ Matrix.Translation((-X["stuck2"], 0, 0))
+path["stuck2"] = {f: turn @ m for f, m in path["stuck2"].items()}
 hits = {}
 for k, (o, f0, f1, rel) in moving.items():
     o.animation_data_clear()
@@ -339,7 +338,13 @@ for k in ("hook", "up", "floor", "why"):
     assert path[k][moving[k][2]].to_translation().z < -0.5, f"{k}: the square lid did not fall through"
 for k in ("stuck1", "stuck2"):
     p = path[k][moving[k][2]].to_translation() - Vector((X[k], 0, 0))
-    assert p.xy.length < 0.02 and p.z > -0.03, f"{k}: the round lid did not seat: {p}"
+    if k == "stuck1":
+        for f in range(moving[k][3], moving[k][2] + 1, 3):
+            q = path[k][f]
+            print("PROBE jam", f, round(q.to_translation().z, 3), "tilt", round(math.degrees(math.acos(max(-1, min(1, (q.to_3x3() @ Vector((0, 0, 1))).z)))), 1))
+        assert p.z > 0, f"{k}: the round lid fell in: {p}"
+    else:
+        assert p.xy.length < 0.02 and p.z > -0.03, f"{k}: the round lid did not seat: {p}"
 
 # ---- Diagram arrows: the white line is the widest way across the hole, then the width of the round lid ----
 def arrow(x, length, z):
@@ -380,6 +385,10 @@ for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k
     scn.timeline_markers.new(name, frame=f0).camera = c
     if scn.camera is None:
         scn.camera = c
+    if name == "floor":  # the one slow push-in, after the lid has landed
+        for f in range(at("weight", 2.2), f0 + LAST("weight") - f0 + 1):
+            cd.lens = lens * (1 + 0.14 * ease((f - at("weight", 2.2)) / (LAST("weight") - at("weight", 2.2))))
+            cd.keyframe_insert("lens", frame=f)
     base, strong = c.location.copy(), [h for h in hits.get(name, []) if h[1] > 2.0][:1]
     if strong and name != "why":
         size = 0.02 if name == "floor" else 0.007
