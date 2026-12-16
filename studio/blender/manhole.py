@@ -17,8 +17,8 @@ import clay  # noqa: E402
 from clay import FPS, T0, LAST, add, box, bsdf, empty, light, mat, mesh, opt  # noqa: E402
 
 # ---- Timeline: seconds per line, and where a line cuts to its next shot (the studio project reads these) ----
-DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 1.95), ("stuck", 2.87), ("cta", 3.65)]
-CUTS = {"hook": [1.9], "weight": [1.85], "why": [1.65], "round": [], "stuck": [1.4], "cta": [1.62]}
+DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 2.43), ("stuck", 2.8), ("cta", 4.07)]
+CUTS = {"hook": [1.1], "weight": [1.4], "why": [1.65], "round": [], "stuck": [1.4], "cta": [2.4]}
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes
@@ -157,7 +157,7 @@ def wedges(poly, inner, outer, z0, z1, m, x):
 
 
 def ground(kind, x, deep):
-    poly = outline(kind)
+    poly = outline(kind)[::2] if kind == "round" else outline(kind)
     parts = wedges(poly, GAP + 0.09, 26, -0.16, 0.0, ROAD, x)
     parts += wedges(poly, GAP, GAP + 0.09, -0.16, 0.003, IRON, x) + wedges(poly, OPEN, GAP, -0.16, -TH - 0.001, IRON, x)
     tube = outline("round")[::2]
@@ -232,19 +232,20 @@ def linear(o):
             kp.interpolation = "LINEAR"
 
 
-# ---- Shots: (name, first frame, last frame, lid, release in seconds from the shot's line or None, yaw(t), swing(t)) ----
+# ---- Shots: (name, first frame, last frame, lid, release in seconds from the shot's line or None, yaw(t), swing(t)[, metres off centre]) ----
+# Dropped near one edge of its hole, the round lid topples into its seat (offsets found with manhole_sweep.py)
 at = lambda line, s=0.0: T0[line] + round(s * FPS)
 sway = lambda a, t: a * math.sin(2 * math.pi * t / 1.9)  # a 0.9 m pendulum swings once in 1.9 s
 C = CUTS
 SHOTS = [
-    ("hook", at("hook"), LAST("hook"), "square", at("hook", 1.17), lambda t: 12 + 33 * ease((t + 0.15) / 1.1), lambda t: sway(2.5, t + 0.75)),
-    ("up", at("weight"), at("weight", C["weight"][0]) - 1, "square", at("weight", 1.0), lambda t: 45, lambda t: sway(1.5, t)),
-    ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.5), lambda t: 45, lambda t: sway(1.2, t)),
+    ("hook", at("hook"), LAST("hook"), "square", at("hook", 1.27), lambda t: 12 + 33 * ease((t + 0.15) / 1.1), lambda t: sway(2.5, t + 0.75)),
+    ("up", at("weight"), at("weight", C["weight"][0]) - 1, "square", at("weight", 0.6), lambda t: 45, lambda t: sway(1.5, t)),
+    ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.12), lambda t: 45, lambda t: sway(1.2, t)),
     ("why", at("why"), LAST("why"), "square", at("why", 2.72), lambda t: 45 * ease((t - 1.65) / 0.8), lambda t: 0),
-    ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.0), lambda t: 0),
-    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: -3),
-    ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.75), lambda t: -35, lambda t: 2.5),
-    ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.4), lambda t: sway(2.5, t - 3.65 + 0.75)),
+    ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.4), lambda t: 0),
+    ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: -3, 0.18),
+    ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.6), lambda t: -35, lambda t: -12, -0.24),
+    ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.8), lambda t: sway(2.5, t - 4.07 + 0.75)),
 ]
 bpy.ops.rigidbody.world_add()
 w = scn.rigidbody_world
@@ -252,7 +253,7 @@ w.substeps_per_frame, w.solver_iterations = 60, 60
 w.point_cache.frame_start, w.point_cache.frame_end = 1, LENGTH
 scn.frame_start, scn.frame_end = 1, LENGTH
 moving, X = {}, {}
-for i, (name, f0, f1, kind, rel, yaw, swing) in enumerate(SHOTS):
+for i, (name, f0, f1, kind, rel, yaw, swing, *off) in enumerate(SHOTS):
     x = X[name] = 30.0 * i
     parts = ground(kind, x, name in ("up", "floor"))
     o = lid(kind, x)
@@ -268,6 +269,9 @@ for i, (name, f0, f1, kind, rel, yaw, swing) in enumerate(SHOTS):
     for f in range(max(first, 1), last + 1):
         t = (f - T0[line]) / FPS
         m, top = hang(kind, x, yaw(t), swing(t))
+        if off:
+            side = m.to_3x3() @ Vector((0, 0, 1)) * off[0]
+            m, top = Matrix.Translation(side) @ m, top + side
         keyed(o, f, m)
         if cable:
             cable.location = top
@@ -276,6 +280,9 @@ for i, (name, f0, f1, kind, rel, yaw, swing) in enumerate(SHOTS):
         for p in parts:
             body(p)
         b = body(o, "ACTIVE", 60)
+        if kind == "round":
+            for q in (*parts, o):
+                q.rigid_body.friction = 0.12
         b.kinematic = True
         b.keyframe_insert("kinematic", frame=1)
         b.keyframe_insert("kinematic", frame=rel)
@@ -349,12 +356,13 @@ for f in range(T0["round"], LAST("round") + 1):
 linear(b_)
 
 # ---- Cameras: still, except for a short shake on a heavy hit ----
-street = ((-0.95, -2.3, 2.75), (0, 0, 0.02), 50)
-CAMS = {"hook": street, "cta": ((-0.95, -2.3, 2.75), (0, 0, 0.14), 66), "stuck1": street, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.03), 50),
+street = ((-0.95, -2.3, 2.75), (0, 0, 0.06), 56)
+close = ((-0.95, -2.3, 2.75), (0, 0, 0.12), 68)
+CAMS = {"hook": street, "cta": close, "stuck1": close, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.06), 54),
         "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP + 0.16), 31),
-        "why": ((0, -0.01, 14), (0, 0, 0), 235), "round": ((0, -0.01, 14), (0, 0, 0), 290)}
+        "why": ((0, -0.01, 14), (0, 0, 0), 270), "round": ((0, -0.01, 14), (0, 0, 0), 310)}
 # The second framing of a line: same place and angle, tighter or wider, from the line's cut on
-PUNCH = {"hook": ((-0.95, -2.3, 2.75), (0, 0, -0.05), 74), "why": ((0, -0.01, 14), (0, 0, 0), 290), "cta": street}
+PUNCH = {"hook": close, "why": ((0, -0.01, 14), (0, 0, 0), 310), "cta": street}
 for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k][0]), v) for k, v in PUNCH.items()]:
     (px, py, pz), (ax, ay, az), lens = view
     cd = bpy.data.cameras.new(name)
