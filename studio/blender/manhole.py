@@ -160,14 +160,14 @@ def painted(name, color):
     for t, sc, d in ((nz, 22, 10), (fine, 170, 4)):
         t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = sc, d
         ln(tc.outputs["Object"], t.inputs["Vector"])
-    bv.samples = 4
-    bv.inputs["Radius"].default_value = 0.005
+    bv.samples = 8
+    bv.inputs["Radius"].default_value = 0.011
     dot.operation = "DOT_PRODUCT"
     ln(bv.outputs["Normal"], dot.inputs[0])
     ln(geo.outputs["Normal"], dot.inputs[1])
     edge.operation, edge.inputs[0].default_value = "SUBTRACT", 1.0  # 0 on flat faces, higher at edges
     ln(dot.outputs["Value"], edge.inputs[1])
-    chip.operation, chip.inputs[1].default_value, chip.inputs[2].default_value = "MULTIPLY_ADD", 3.5, 0.0
+    chip.operation, chip.inputs[1].default_value, chip.inputs[2].default_value = "MULTIPLY_ADD", 9.0, 0.0
     ln(edge.outputs[0], chip.inputs[0])
     total.operation = "ADD"
     ln(chip.outputs[0], total.inputs[0])
@@ -176,7 +176,7 @@ def painted(name, color):
     ln(total.outputs[0], wear.inputs["Fac"])
     ramp(dirt, (0.32, tuple(c * 0.45 for c in color)), (0.52, color))
     ln(nz.outputs["Fac"], dirt.inputs["Fac"])
-    mix.inputs[2].default_value = (0.30, 0.28, 0.26, 1)
+    mix.inputs[2].default_value = (0.52, 0.49, 0.45, 1)
     ln(wear.outputs["Color"], mix.inputs[0])
     ln(dirt.outputs["Color"], mix.inputs[1])
     ln(mix.outputs[0], p.inputs["Base Color"])
@@ -222,7 +222,7 @@ def concrete(name, blocks):
 
 ROAD = asphalt()
 STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 45, 0.7, 0.4, lo=0.34, hi=0.46)
-IRON = speckle("iron", (0.16, 0.16, 0.165), (0.30, 0.30, 0.31), 60, 0.42, 0.3, metal=0.8, dist=0.001)
+IRON = speckle("iron", (0.30, 0.295, 0.29), (0.40, 0.395, 0.385), 130, 0.5, 0.2, metal=0.5, dist=0.001)
 WALL, BLOCKS = concrete("wall", False), concrete("blocks", True)
 PAINT = {"square": painted("orange", (0.72, 0.15, 0.016)), "round": painted("teal", (0.010, 0.30, 0.29)), "rounded": painted("yellow", (0.80, 0.43, 0.02))}
 STEEL = mat("steel", (0.25, 0.25, 0.27), rough=0.35, metal=0.9, bump=0, sss=0)

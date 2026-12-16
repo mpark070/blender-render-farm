@@ -1,19 +1,11 @@
 {
  "script": "studio/blender/manhole.py",
- "name": "manhole-look-1",
+ "name": "manhole-look-2",
  "full": false,
  "preview_frames": [
   4,
-  50,
-  110,
-  150,
-  185,
-  275,
-  300,
-  330,
-  395,
-  404,
   450,
+  300,
   560
  ],
  "samples": 8,
