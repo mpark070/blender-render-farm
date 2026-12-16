@@ -240,7 +240,7 @@ C = CUTS
 SHOTS = [
     ("hook", at("hook"), LAST("hook"), "square", at("hook", 1.27), lambda t: 12 + 33 * ease((t + 0.15) / 1.1), lambda t: sway(2.5, t + 0.75)),
     ("up", at("weight"), at("weight", C["weight"][0]) - 1, "square", at("weight", 0.6), lambda t: 45, lambda t: sway(1.5, t)),
-    ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.12), lambda t: 45, lambda t: sway(1.2, t)),
+    ("floor", at("weight", C["weight"][0]), LAST("weight"), "square", at("weight", 1.12), lambda t: 45, lambda t: sway(1.2, t + 0.38)),
     ("why", at("why"), LAST("why"), "square", at("why", 2.72), lambda t: 45 * ease((t - 1.65) / 0.8), lambda t: 0),
     ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.4), lambda t: 0),
     ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.2), lambda t: 45, lambda t: 3, -0.18),
@@ -362,13 +362,13 @@ for f in range(T0["round"], LAST("round") + 1):
 linear(b_)
 
 # ---- Cameras: still, except for a short shake on a heavy hit ----
-street = ((-0.95, -2.3, 2.75), (0, 0, 0.06), 56)
-close = ((-0.95, -2.3, 2.75), (0, 0, 0.12), 68)
-CAMS = {"hook": street, "cta": close, "stuck1": close, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.06), 54),
+street = ((-0.95, -2.3, 2.75), (0, 0, -0.13), 55)  # aimed low: the hole sits above the captions
+close = ((-0.95, -2.3, 2.75), (0, 0, -0.07), 62)
+CAMS = {"hook": street, "cta": close, "stuck1": close, "stuck2": ((0.95, -1.9, 1.75), (0, 0, -0.03), 50),
         "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP + 0.16), 31),
-        "why": ((0, -0.01, 14), (0, 0, 0), 270), "round": ((0, -0.01, 14), (0, 0, 0), 270)}
+        "why": ((0, -0.21, 14), (0, -0.20, 0), 265), "round": ((0, -0.21, 14), (0, -0.20, 0), 265)}
 # The second framing of a line: same place and angle, tighter or wider, from the line's cut on
-PUNCH = {"hook": close, "why": ((0, -0.01, 14), (0, 0, 0), 310), "round": ((0, -0.01, 14), (0, 0, 0), 320), "cta": street}
+PUNCH = {"hook": close, "why": ((0, -0.20, 14), (0, -0.19, 0), 300), "round": ((0, -0.20, 14), (0, -0.19, 0), 300), "cta": street}
 for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k][0]), v) for k, v in PUNCH.items()]:
     (px, py, pz), (ax, ay, az), lens = view
     cd = bpy.data.cameras.new(name)
