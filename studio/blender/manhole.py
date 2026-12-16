@@ -106,10 +106,34 @@ def speckle(name, a, b, scale, rough, bump, metal=0.0, dist=0.004, detail=8, lo=
     return m
 
 
-ROAD = speckle("road", (0.035, 0.037, 0.042), (0.13, 0.13, 0.135), 70, 0.8, 0.9)
+
+
+def asphalt():
+    """Small stones of mixed greys set in dark tar."""
+    m = mat("road", (0.1, 0.1, 0.1), rough=0.75, bump=0, sss=0)
+    nt, p = m.node_tree, bsdf(m)
+    tc, vo, sep, rp, bp = (nt.nodes.new("ShaderNode" + n) for n in ("TexCoord", "TexVoronoi", "SeparateColor", "ValToRGB", "Bump"))
+    vo.inputs["Scale"].default_value = 75
+    els = rp.color_ramp.elements
+    els[0].position, els[1].position = 0.0, 1.0
+    els[0].color, els[1].color = (0.05, 0.052, 0.058, 1), (0.24, 0.235, 0.23, 1)
+    mid = els.new(0.75)
+    mid.color = (0.11, 0.11, 0.115, 1)
+    bp.invert = True
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.5, 0.004
+    nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
+    nt.links.new(vo.outputs["Color"], sep.inputs[0])
+    nt.links.new(sep.outputs[0], rp.inputs["Fac"])
+    nt.links.new(rp.outputs["Color"], p.inputs["Base Color"])
+    nt.links.new(vo.outputs["Distance"], bp.inputs["Height"])
+    nt.links.new(bp.outputs["Normal"], p.inputs["Normal"])
+    return m
+
+
+ROAD = asphalt()
 STRIPE = speckle("stripe", (0.35, 0.34, 0.32), (0.75, 0.74, 0.70), 45, 0.7, 0.4, lo=0.3, hi=0.45)
-IRON = speckle("iron", (0.16, 0.16, 0.17), (0.34, 0.34, 0.35), 30, 0.42, 0.25, metal=0.85, dist=0.002)
-WALL = speckle("wall", (0.20, 0.19, 0.175), (0.33, 0.31, 0.285), 6, 0.85, 0.5, dist=0.02)
+IRON = speckle("iron", (0.22, 0.22, 0.23), (0.30, 0.30, 0.31), 120, 0.5, 0.15, metal=0.6, dist=0.001)
+WALL = speckle("wall", (0.36, 0.34, 0.31), (0.45, 0.43, 0.40), 9, 0.85, 0.3, dist=0.01)
 PAINT = {"square": speckle("orange", (0.80, 0.16, 0.02), (0.95, 0.27, 0.04), 12, 0.42, 0.15, dist=0.002),
          "round": speckle("teal", (0.01, 0.33, 0.33), (0.02, 0.48, 0.46), 12, 0.42, 0.15, dist=0.002),
          "rounded": speckle("yellow", (0.85, 0.48, 0.02), (0.98, 0.62, 0.05), 12, 0.42, 0.15, dist=0.002)}
@@ -271,8 +295,11 @@ hx = X["floor"]
 dome = [(0.125 * math.cos(a), 0.125 * math.sin(a) * 0.95) for a in (math.pi / 2 * i / 8 for i in range(9))]
 hat = clay.revolve("hat", [(0.165, 0.0), (0.165, 0.008), (0.127, 0.014)] + [(r, z + 0.014) for r, z in dome[1:-1]] + [(0.002, 0.134), (0.002, 0.0)], HAT, segs=32)
 fix(hat)
-hat.location = (hx - 0.42, -0.62, DEEP + 0.002)
-box(HAT, (0, 0, 0.075), (0.21, 0.022, 0.135), parent=hat, bevel=0.1)
+hat.location = (hx - 0.62, 0.42, DEEP + 0.002)
+prism("ridge", [([(0.134 * math.cos(math.pi * i / 16), 0.137 * math.sin(math.pi * i / 16)) for i in range(17)], 0, 1, -0.014, 0.014)], HAT, 0, parent=hat)
+hat.children[0].rotation_euler.x = math.pi / 2
+hat.children[0].location = (0, 0, 0.014)
+hat.rotation_euler.z = math.radians(35)
 
 # ---- Simulate once, then replace the simulation with plain keys ----
 path = {k: {} for k in moving}
@@ -324,7 +351,7 @@ linear(b_)
 # ---- Cameras: still, except for a short shake on a heavy hit ----
 street = ((-0.95, -2.3, 2.75), (0, 0, 0.02), 50)
 CAMS = {"hook": street, "cta": street, "stuck1": street, "stuck2": ((0.95, -1.9, 1.75), (0, 0, 0.03), 50),
-        "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 21), "floor": ((-1.75, -1.85, DEEP + 1.0), (0.02, 0, DEEP + 0.42), 30),
+        "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP + 0.16), 31),
         "why": ((0, -0.01, 14), (0, 0, 0), 235), "round": ((0, -0.01, 14), (0, 0, 0), 235)}
 for name, f0, f1, kind, *_ in SHOTS:
     (px, py, pz), (ax, ay, az), lens = CAMS[name]
@@ -347,7 +374,7 @@ for name, f0, f1, kind, *_ in SHOTS:
 # ---- Light: low warm sun and blue sky on the street, a work lamp below ----
 for name in X:
     if name in ("up", "floor"):
-        light("AREA", (X[name] - 1.3, 1.3, ROOF - 0.15), 38, (1, 0.72, 0.42), 0.4).rotation_euler = (math.radians(-35), math.radians(-35), 0)
+        light("AREA", (X[name] - 1.3, 1.3, ROOF - 0.15), 95, (1, 0.72, 0.42), 0.4).rotation_euler = (math.radians(-35), math.radians(-35), 0)
         s = light("SPOT", (X[name], 0, 2.2), 900, (0.85, 0.93, 1.0), 0.1)
         s.data.spot_size, s.data.spot_blend = math.radians(50), 0.3
     else:
@@ -357,7 +384,7 @@ sun.rotation_euler = (math.radians(40), math.radians(-34), 0)
 scn.world = bpy.data.worlds.new("sky")
 scn.world.use_nodes = True
 bg = scn.world.node_tree.nodes["Background"]
-bg.inputs[0].default_value, bg.inputs[1].default_value = (0.50, 0.64, 0.88, 1), 0.7
+bg.inputs[0].default_value, bg.inputs[1].default_value = (0.55, 0.67, 0.88, 1), 0.95
 
 scn.frame_start, scn.frame_end = clay.START, clay.END
 if not opt.get("probe"):
