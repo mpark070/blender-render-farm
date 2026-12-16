@@ -370,7 +370,7 @@ linear(b_)
 street = ((-0.95, -2.3, 2.75), (0, 0, -0.13), 55)  # aimed low: the hole sits above the captions
 close = ((-0.95, -2.3, 2.75), (0, 0, -0.07), 62)
 CAMS = {"hook": street, "cta": close, "stuck1": close, "stuck2": ((0.95, -1.9, 1.75), (0, 0, -0.03), 50),
-        "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP + 0.16), 31),
+        "up": ((0.30, -0.20, DEEP + 0.25), (0, 0.02, 0), 30), "floor": ((-1.6, -1.8, DEEP + 1.15), (0.0, 0, DEEP - 0.12), 31),
         "why": ((0, -0.21, 14), (0, -0.20, 0), 265), "round": ((0, -0.21, 14), (0, -0.20, 0), 265)}
 # The second framing of a line: same place and angle, tighter or wider, from the line's cut on
 PUNCH = {"hook": close, "why": ((0, -0.20, 14), (0, -0.19, 0), 300), "round": ((0, -0.20, 14), (0, -0.19, 0), 300), "cta": street}
