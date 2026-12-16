@@ -1,10 +1,10 @@
 {
  "script": "studio/blender/manhole.py",
- "name": "manhole-draft-4",
+ "name": "manhole-draft-4b",
  "full": true,
- "start": 1,
- "end": 577,
- "machines": 19,
+ "start": 414,
+ "end": 455,
+ "machines": 2,
  "samples": 6,
  "res": 540,
  "fps": 30

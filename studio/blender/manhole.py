@@ -316,6 +316,11 @@ for f in range(1, LENGTH + 1):
     for k, (o, *_r) in moving.items():
         path[k][f] = o.evaluated_get(dg).matrix_world.copy()
 bpy.ops.rigidbody.world_remove()
+# A round hole is the same from every side, so the second round drop is the first one turned to its own angle.
+(_, _, _, r1), (_, _, _, r2) = moving["stuck1"], moving["stuck2"]
+turn = Matrix.Translation((X["stuck2"], 0, 0)) @ Matrix.Rotation(math.radians(-35 - 45), 4, "Z") @ Matrix.Translation((-X["stuck1"], 0, 0))
+for f in range(moving["stuck2"][1] - 2, LENGTH + 1):
+    path["stuck2"][f] = turn @ path["stuck1"][min(max(f - r2 + r1, T0["stuck"]), LENGTH)]
 hits = {}
 for k, (o, f0, f1, rel) in moving.items():
     o.animation_data_clear()
@@ -333,7 +338,8 @@ for k, (o, f0, f1, rel) in moving.items():
 for k in ("hook", "up", "floor", "why"):
     assert path[k][moving[k][2]].to_translation().z < -0.5, f"{k}: the square lid did not fall through"
 for k in ("stuck1", "stuck2"):
-    assert path[k][moving[k][2]].to_translation().z > -0.2, f"{k}: the round lid fell through"
+    p = path[k][moving[k][2]].to_translation() - Vector((X[k], 0, 0))
+    assert p.xy.length < 0.02 and p.z > -0.03, f"{k}: the round lid did not seat: {p}"
 
 # ---- Diagram arrows: the white line is the widest way across the hole, then the width of the round lid ----
 def arrow(x, length, z):
