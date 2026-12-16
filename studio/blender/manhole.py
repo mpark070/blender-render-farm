@@ -137,7 +137,7 @@ def asphalt():
     ln, p = m.node_tree.links.new, bsdf(m)
     tc, vo, sep, rp, bp, nz, pr = nodes(m, "TexCoord", "TexVoronoi", "SeparateColor", "ValToRGB", "Bump", "TexNoise", "ValToRGB")
     vo.inputs["Scale"].default_value = 135
-    ramp(rp, (0.0, (0.045, 0.046, 0.05)), (0.8, (0.085, 0.085, 0.088)), (1.0, (0.15, 0.147, 0.142)))
+    ramp(rp, (0.0, (0.022, 0.023, 0.026)), (0.8, (0.046, 0.046, 0.049)), (1.0, (0.095, 0.093, 0.09)))
     nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 1.7, 6
     ramp(pr, (0.35, 0.72), (0.65, 1.15))
     bp.invert = True
@@ -176,9 +176,9 @@ def painted(name, color):
     ln(nz.outputs["Fac"], total.inputs[1])
     ramp(wear, (0.70, 0.0), (0.76, 1.0))
     ln(total.outputs[0], wear.inputs["Fac"])
-    ramp(dirt, (0.28, tuple(c * 0.66 for c in color)), (0.62, color))
+    ramp(dirt, (0.28, tuple(c * 0.55 for c in color)), (0.62, color))
     ln(nz.outputs["Fac"], dirt.inputs["Fac"])
-    mix.inputs[2].default_value = (0.52, 0.49, 0.45, 1)
+    mix.inputs[2].default_value = (0.36, 0.34, 0.32, 1)
     ln(wear.outputs["Color"], mix.inputs[0])
     ln(dirt.outputs["Color"], mix.inputs[1])
     ln(mix.outputs[0], p.inputs["Base Color"])
@@ -230,7 +230,7 @@ ROAD = asphalt()
 STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 110, 0.7, 0.4, lo=0.27, hi=0.37, world=True)
 IRON = speckle("iron", (0.30, 0.295, 0.29), (0.40, 0.395, 0.385), 130, 0.5, 0.2, metal=0.5, dist=0.001)
 WALL, BLOCKS, SLAB = concrete("wall"), concrete("blocks", "wall"), concrete("slab", "slab")
-PAINT = {"square": painted("orange", (0.62, 0.105, 0.008)), "round": painted("teal", (0.005, 0.22, 0.215)), "rounded": painted("yellow", (0.74, 0.34, 0.006))}
+PAINT = {"square": painted("orange", (0.62, 0.105, 0.008)), "round": painted("teal", (0.005, 0.22, 0.215)), "rounded": painted("yellow", (0.82, 0.47, 0.008))}
 STEEL = mat("steel", (0.25, 0.25, 0.27), rough=0.35, metal=0.9, bump=0, sss=0)
 HAT = mat("hat", (0.95, 0.62, 0.02), rough=0.35, bump=0, sss=0)
 LINE = mat("line", (1, 1, 1), bump=0, sss=0, emit=3.0)
@@ -273,7 +273,7 @@ def ground(kind, x, deep):
         for sx in (-0.124, 0.124):  # bent back into the wall
             add("cylinder", IRON, (x + sx, 0.48, -0.35 - 0.28 * i), rot=(math.pi / 2, 0, 0), radius=0.012, depth=0.1)
     if deep:
-        parts += wedges(tube, 2.0, 12.0, ROOF, ROOF + 0.3, SLAB, x)
+        parts += wedges(tube, 2.0, 12.0, ROOF, ROOF + 0.3, WALL, x)
         parts += [box(SLAB, (x, 0, DEEP - 0.1), (5.0, 5.0, 0.2), bevel=0)]
         for cx, cy, sx, sy in ((2.3, 0, 0.2, 5), (-2.3, 0, 0.2, 5), (0, 2.3, 5, 0.2), (0, -2.3, 5, 0.2)):
             parts.append(box(BLOCKS, (x + cx, cy, (ROOF + DEEP) / 2), (sx, sy, ROOF - DEEP), bevel=0))
@@ -456,6 +456,33 @@ for k in ("stuck1", "stuck2"):
     else:
         assert p.xy.length < 0.02 and p.z > -0.03, f"{k}: the round lid did not seat: {p}"
 
+# ---- The 300 pounds land: chips jump off the floor and the hat hops, once ----
+land = next(f for f, _ in hits["floor"])
+hop = hat.location.copy()
+for j in range(0, 10):
+    t = j / FPS
+    hat.location = hop + Vector((0, 0, max(0.0, 0.75 * t - 4.9 * t * t)))
+    hat.keyframe_insert("location", frame=land + j)
+rnd = random.Random(3)
+for i in range(22):
+    ang, out, up, size = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.5, 1.5), rnd.uniform(0.8, 2.0), rnd.uniform(0.006, 0.015)
+    side = rnd.uniform(-0.3, 0.3)  # they start along the edge that hits
+    start = path["floor"][land].to_translation()
+    edge = path["floor"][land].to_3x3() @ Vector((1, 0, 0))
+    chip = box(WALL, (0, 0, 0), (size, size * 0.7, size * 0.6), bevel=0)
+    for j in range(0, 22):
+        t = j / FPS
+        tt = min(t, 2 * up / 9.8)  # then they lie where they fell
+        chip.location = (start.x + edge.x * side + math.cos(ang) * out * tt, start.y + edge.y * side + math.sin(ang) * out * tt, DEEP + size * 0.3 + up * tt - 4.9 * tt * tt)
+        chip.rotation_euler = (ang + 14 * tt, 9 * tt, ang)
+        chip.keyframe_insert("location", frame=land + j)
+        chip.keyframe_insert("rotation_euler", frame=land + j)
+    for f, hidden in ((1, True), (land, False)):
+        chip.hide_render = hidden
+        chip.keyframe_insert("hide_render", frame=f)
+    linear(chip)
+linear(hat)
+
 # ---- Diagram arrows: the white line is the widest way across the hole, then the width of the round lid ----
 def arrow(x, length, z, wide=0.012):
     root = empty("arrow", (x, 0, z))
@@ -515,21 +542,31 @@ for name, f0, view in [(s[0], s[1], CAMS[s[0]]) for s in SHOTS] + [(k, at(k, C[k
 # ---- Light: low warm sun and blue sky on the street, a work lamp below ----
 for name in X:
     if name in ("up", "floor"):
-        light("AREA", (X[name] - 1.3, 1.3, ROOF - 0.15), 95, (1, 0.72, 0.42), 0.4).rotation_euler = (math.radians(-35), math.radians(-35), 0)
+        light("AREA", (X[name] - 1.3, 1.3, ROOF - 0.15), 95, (1, 0.84, 0.64), 0.4).rotation_euler = (math.radians(-35), math.radians(-35), 0)
         if name == "up":  # seen from below, daylight through the hole drew a bright triangle on the shaft
             continue
         s = light("SPOT", (X[name], 0, 2.2), 900, (0.85, 0.93, 1.0), 0.1)
         s.data.spot_size, s.data.spot_blend = math.radians(50), 0.3
     else:
         light("POINT", (X[name], -0.1, -1.3), 7, (1, 0.8, 0.55), 0.15)
-fill = light("POINT", (X["up"] + 0.25, -0.35, DEEP + 0.9), 22, (1, 0.8, 0.55), 0.2)  # the worker's lamp: lights the lid and shaft from below
+fill = light("POINT", (X["up"] + 0.25, -0.35, DEEP + 0.9), 22, (1, 0.86, 0.68), 0.2)  # the worker's lamp: lights the lid and shaft from below
 fill.visible_camera = False
 sun = light("SUN", (0, 0, 5), 7.0, (1, 0.84, 0.64), 0.02)
 sun.rotation_euler = (math.radians(40), math.radians(-34), 0)
+# Looking up the shaft, a sliver of sun on its wall looked like a glitch: shade that one set from the sun
+shade = box(WALL, Vector((X["up"], 0, 0)) + sun.rotation_euler.to_matrix() @ Vector((0, 0, 9)), (3, 3, 0.05), rot=sun.rotation_euler, bevel=0)
+shade.visible_camera = False
 scn.world = bpy.data.worlds.new("sky")
 scn.world.use_nodes = True
 bg = scn.world.node_tree.nodes["Background"]
 bg.inputs[0].default_value, bg.inputs[1].default_value = (0.60, 0.69, 0.86, 1), 0.7
+wn = scn.world.node_tree  # seen directly, the sky is a clear blue; its light stays neutral
+ray, seen, pick = (wn.nodes.new("ShaderNode" + n) for n in ("LightPath", "Background", "MixShader"))
+seen.inputs[0].default_value, seen.inputs[1].default_value = (0.16, 0.40, 0.85, 1), 0.9
+wn.links.new(ray.outputs["Is Camera Ray"], pick.inputs[0])
+wn.links.new(bg.outputs[0], pick.inputs[1])
+wn.links.new(seen.outputs[0], pick.inputs[2])
+wn.links.new(pick.outputs[0], wn.nodes["World Output"].inputs["Surface"])
 
 scn.frame_start, scn.frame_end = clay.START, clay.END
 if not opt.get("probe"):
