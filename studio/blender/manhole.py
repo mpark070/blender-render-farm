@@ -23,7 +23,7 @@ LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
 scn.render.use_motion_blur = True  # a fast fall without blur strobes
 scn.cycles.sample_clamp_indirect = 4.0
-scn.view_settings.exposure = 0.55
+scn.view_settings.exposure = 0.45
 
 W, TH = 0.65, 0.04  # lid width (side / diameter), thickness
 GAP, OPEN = 1.02, 0.88  # recess and opening under the lip, relative to the lid
@@ -214,7 +214,7 @@ def concrete(name, joints=None):
             ln(sep.outputs["X"], com.inputs["X"])
             ln(sep.outputs["Y"], com.inputs["Y"])
         ln(com.outputs[0], br.inputs["Vector"])
-        br.inputs["Scale"].default_value, br.inputs["Mortar Size"].default_value = (1.3, 0.014) if joints == "wall" else (0.6, 0.008)
+        br.inputs["Scale"].default_value, br.inputs["Mortar Size"].default_value = (1.3, 0.014) if joints == "wall" else (0.6, 0.005)
         br.inputs["Color1"].default_value, br.inputs["Color2"].default_value = (1, 1, 1, 1), (0.72, 0.72, 0.72, 1)
         br.inputs["Mortar"].default_value = (0.35, 0.35, 0.35, 1)
         color = mult(m, color, br.outputs["Color"])
@@ -230,7 +230,7 @@ ROAD = asphalt()
 STRIPE = speckle("stripe", (0.16, 0.16, 0.16), (0.72, 0.71, 0.67), 110, 0.7, 0.4, lo=0.27, hi=0.37, world=True)
 IRON = speckle("iron", (0.30, 0.295, 0.29), (0.40, 0.395, 0.385), 130, 0.5, 0.2, metal=0.5, dist=0.001)
 WALL, BLOCKS, SLAB = concrete("wall"), concrete("blocks", "wall"), concrete("slab", "slab")
-PAINT = {"square": painted("orange", (0.72, 0.15, 0.016)), "round": painted("teal", (0.010, 0.30, 0.29)), "rounded": painted("yellow", (0.80, 0.43, 0.02))}
+PAINT = {"square": painted("orange", (0.62, 0.105, 0.008)), "round": painted("teal", (0.005, 0.22, 0.215)), "rounded": painted("yellow", (0.74, 0.34, 0.006))}
 STEEL = mat("steel", (0.25, 0.25, 0.27), rough=0.35, metal=0.9, bump=0, sss=0)
 HAT = mat("hat", (0.95, 0.62, 0.02), rough=0.35, bump=0, sss=0)
 LINE = mat("line", (1, 1, 1), bump=0, sss=0, emit=3.0)
