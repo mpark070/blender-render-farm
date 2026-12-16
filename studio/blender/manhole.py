@@ -17,7 +17,7 @@ import clay  # noqa: E402
 from clay import FPS, T0, LAST, add, box, bsdf, empty, light, mat, mesh, opt  # noqa: E402
 
 # ---- Timeline: seconds per line, and where a line cuts to its next shot (the studio project reads these) ----
-DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 2.43), ("stuck", 2.8), ("cta", 4.07)]
+DUR = [("hook", 2.5), ("weight", 3.9), ("why", 3.55), ("round", 2.43), ("stuck", 2.84), ("cta", 4.17)]
 CUTS = {"hook": [1.1], "weight": [1.4], "why": [1.65], "round": [1.25], "stuck": [1.4], "cta": [2.4]}
 LENGTH = clay.setup(DUR, seed=5)
 scn = clay.scn
@@ -246,7 +246,7 @@ SHOTS = [
     ("round", at("round"), LAST("round"), "round", None, lambda t: 180 * ease((t + 0.1) / 2.4), lambda t: 0),
     ("stuck1", at("stuck"), at("stuck", C["stuck"][0]) - 1, "round", at("stuck", 0.7), lambda t: -15 + 60 * ease(t / 0.65), lambda t: 0.6),
     ("stuck2", at("stuck", C["stuck"][0]), LAST("stuck"), "round", at("stuck", 1.5), lambda t: -35, lambda t: 3, -0.18),
-    ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.8), lambda t: sway(2.5, t - 4.07 + 0.75)),
+    ("cta", at("cta"), LAST("cta"), "rounded", None, lambda t: -28 + 40 * ease(t / 3.8), lambda t: sway(2.5, t - 4.17 + 0.75)),
 ]
 bpy.ops.rigidbody.world_add()
 w = scn.rigidbody_world

@@ -1,10 +1,25 @@
 {
  "script": "studio/blender/manhole.py",
- "name": "manhole-draft-7b",
+ "name": "manhole-draft-8",
  "full": true,
+ "ranges": [
+  "118-137",
+  "138-157",
+  "158-177",
+  "178-192",
+  "414-437",
+  "438-460",
+  "461-480",
+  "481-500",
+  "501-520",
+  "521-540",
+  "541-560",
+  "561-580",
+  "581-581"
+ ],
  "start": 118,
- "end": 192,
- "machines": 5,
+ "end": 581,
+ "machines": 12,
  "samples": 6,
  "res": 540,
  "fps": 30
